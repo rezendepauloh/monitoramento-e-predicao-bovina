@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      document.querySelector('meta[name="color-scheme"]').content =
+        localStorage.getItem('apis-color-scheme') ?? 'light dark';
+    } catch {}
+  </script>
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)">
+  <meta name="description" content="Coletor offline de ultrabaixo consumo para anotação de comportamentos bovinos em campo.">
+  <title>Apis Coletor — Pecuária de Precisão</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <h1 class="brand-title">
+          Apis Coletor
+          <span class="eco-pill" title="Zero loops em segundo plano e GPS desligado por padrão">Eco</span>
+        </h1>
+        <div class="brand-meta" id="experimentMeta">Experimento_Embrapa · --:--</div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="icon-btn" id="openHistoryBtn" aria-label="Abrir histórico e exportação">
+          Logs <span class="badge-count" id="recordCount">0</span>
+        </button>
+        <button type="button" class="icon-btn" id="openSettingsBtn" aria-label="Abrir configurações">
+          Config
+        </button>
+      </div>
+    </header>
+
+    <section class="status-strip" aria-label="Status de energia e sensores">
+      <div class="status-chips">
+        <span id="gpsStatus">GPS: Off (Eco)</span>
+        <span id="wakeStatus" hidden>· Tela ativa</span>
+        <span id="reminderStatus" hidden>· Alerta: 5m</span>
+      </div>
+      <button type="button" class="status-btn" id="oneShotGpsBtn">
+        Fix GPS (1x)
+      </button>
+    </section>
+
+    <div class="reminder-banner" id="reminderBanner" role="status" hidden>
+      <span>Tempo decorrido — registre o comportamento dos animais.</span>
+      <button type="button" class="btn-secondary" id="dismissReminderBtn">OK</button>
+    </div>
+
+    <main id="collarPanel" class="panel" aria-labelledby="collarPanelTitle">
+      <div class="panel-header">
+        <h2 id="collarPanelTitle" class="panel-title">1. Selecione o colar</h2>
+      </div>
+      <div class="collar-grid" id="collarGrid"></div>
+    </main>
+
+    <section id="behaviorPanel" class="panel" aria-labelledby="behaviorPanelTitle" hidden>
+      <div class="selected-collar-bar" id="selectedCollarBar">
+        <div class="selected-collar-info">
+          <strong id="selectedCollarName">Colar 01</strong>
+          <span id="selectedCollarColor">Azul</span>
+        </div>
+        <button type="button" class="back-btn" id="backToCollarsBtn">Trocar colar</button>
+      </div>
+
+      <div class="panel-header">
+        <h2 id="behaviorPanelTitle" class="panel-title">2. Registre o comportamento</h2>
+      </div>
+      <div class="behavior-grid" id="behaviorGrid"></div>
+
+      <button type="button" class="calibration-btn" id="calibrationBtn">
+        Registrar Calibração
+      </button>
+    </section>
+
+    <footer class="last-action-bar" aria-live="polite">
+      <div class="last-action-text" id="lastActionText">
+        Nenhuma anotação registrada nesta sessão.
+      </div>
+      <button type="button" class="undo-btn" id="undoBtn" disabled>Desfazer</button>
+    </footer>
+  </div>
+
+  <!-- Modal: Histórico e Exportação -->
+  <dialog id="historyDialog" closedby="any" aria-labelledby="historyDialogTitle">
+    <div class="dialog-head">
+      <h1 id="historyDialogTitle">Histórico e Exportação</h1>
+      <button type="button" class="icon-btn" id="closeHistoryBtn" aria-label="Fechar histórico">✕</button>
+    </div>
+    <div class="dialog-body">
+      <div class="export-actions">
+        <button type="button" class="btn-primary" id="exportLegacyBtn">Apis.csv (Legado)</button>
+        <button type="button" class="btn-secondary" id="exportModernBtn">CSV v2 (ISO)</button>
+        <button type="button" class="btn-secondary" id="exportJsonBtn">JSON</button>
+      </div>
+      <ul class="history-list" id="historyList"></ul>
+    </div>
+    <div class="dialog-foot">
+      <button type="button" class="btn-danger" id="askClearBtn">Limpar sessão</button>
+      <button type="button" class="btn-secondary" id="doneHistoryBtn">Fechar</button>
+    </div>
+  </dialog>
+
+  <!-- Modal: Configurações (Tema AMOLED/Sol, Colares, Comportamentos, Economia de Bateria) -->
+  <dialog id="settingsDialog" closedby="any" aria-labelledby="settingsDialogTitle">
+    <div class="dialog-head">
+      <h1 id="settingsDialogTitle">Configurações</h1>
+      <button type="button" class="icon-btn" id="closeSettingsBtn" aria-label="Fechar configurações">✕</button>
+    </div>
+    <form class="dialog-body" id="settingsForm">
+      <div class="field">
+        <label for="experimentNameInput">Nome do experimento (prefixo do arquivo)</label>
+        <input type="text" id="experimentNameInput" required maxlength="60">
+      </div>
+
+      <div class="field">
+        <span class="fieldset-legend">Tema da interface</span>
+        <fieldset class="theme-group" aria-label="Tema da interface">
+          <label class="theme-option">
+            <input type="radio" name="themeScheme" value="system">
+            <span>Sistema</span>
+          </label>
+          <label class="theme-option">
+            <input type="radio" name="themeScheme" value="dark">
+            <span>AMOLED</span>
+          </label>
+          <label class="theme-option">
+            <input type="radio" name="themeScheme" value="light">
+            <span>Sol (Claro)</span>
+          </label>
+        </fieldset>
+      </div>
+
+      <div class="field">
+        <label for="collarCountInput">Quantidade de colares ativos (1 a 8)</label>
+        <select id="collarCountInput">
+          <option value="1">1 colar</option>
+          <option value="2">2 colares</option>
+          <option value="3">3 colares</option>
+          <option value="4">4 colares</option>
+          <option value="5">5 colares</option>
+          <option value="6">6 colares</option>
+          <option value="7">7 colares</option>
+          <option value="8">8 colares</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="reminderSelect">Lembrete periódico (sem loop de CPU)</label>
+        <select id="reminderSelect">
+          <option value="0">Desligado (máxima economia)</option>
+          <option value="5">A cada 5 minutos (padrão Apis)</option>
+          <option value="10">A cada 10 minutos</option>
+          <option value="15">A cada 15 minutos</option>
+        </select>
+      </div>
+
+      <label class="check-row">
+        <span>Vibração tátil ao registrar</span>
+        <input type="checkbox" id="hapticsCheck">
+      </label>
+
+      <label class="check-row">
+        <span>Manter tela ligada (Wake Lock — consome mais bateria)</span>
+        <input type="checkbox" id="wakeLockCheck">
+      </label>
+
+      <div class="field">
+        <span class="fieldset-legend">Comportamentos configurados (até 6)</span>
+        <div class="behavior-inputs" id="behaviorInputs"></div>
+      </div>
+
+      <div class="dialog-foot">
+        <button type="button" class="btn-secondary" id="resetDefaultsBtn">Restaurar padrões</button>
+        <button type="submit" class="btn-primary">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal destrutivo: Confirmação para limpar sessão -->
+  <dialog id="confirmClearDialog" aria-labelledby="confirmClearTitle">
+    <div class="dialog-head">
+      <h1 id="confirmClearTitle">Apagar anotações da sessão?</h1>
+    </div>
+    <div class="dialog-body">
+      <p style="margin:0">
+        Todas as anotações salvas localmente serão removidas. Exporte o arquivo CSV antes se ainda precisar desses dados.
+      </p>
+    </div>
+    <form method="dialog" class="dialog-foot">
+      <button type="submit" value="cancel" class="btn-secondary" autofocus>Cancelar</button>
+      <button type="submit" value="confirm" class="btn-danger">Apagar tudo</button>
+    </form>
+  </dialog>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

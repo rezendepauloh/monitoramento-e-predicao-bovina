@@ -23,7 +23,7 @@ monitoramento-e-predicao-bovina/
 
 ## Documentação Científica
 
-- Dissertação completa: [`docs/Dissertação - Texto final.pdf`](docs/Disserta%C3%A7%C3%A3o%20-%20Texto%20final.pdf)
+- Dissertação completa: [`docs/Dissertação - Texto final.pdf`](docs/Disserta%C3%A7%C3%A3o.pdf)
 
 ## Política de Dados
 
