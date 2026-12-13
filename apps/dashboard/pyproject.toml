@@ -1,0 +1,30 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "bovine-dashboard"
+version = "0.1.0"
+description = "Dashboard web interativo (FastAPI + Polars) para visualização de experimentos, trajetórias GPS, sensores IMU e resultados de ML bovino."
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn>=0.34.0",
+    "polars>=1.20.0",
+]
+
+[project.scripts]
+bovine-dashboard = "bovine_dashboard.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+    "httpx>=0.28.0",
+    "ruff>=0.9.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/bovine_dashboard"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Monitoramento e Predição Bovina — Dashboard</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <div>
+        <h1>Monitoramento e Predição Bovina</h1>
+        <p class="subtitle">Pecuária de Precisão · Embrapa Gado de Corte &amp; FACOM/UFMS</p>
+      </div>
+      <div class="header-badge" id="modelBadge">Carregando...</div>
+    </header>
+
+    <!-- KPIs principais -->
+    <section class="kpi-grid" aria-label="Indicadores principais">
+      <article class="card kpi">
+        <span class="kpi-label">Registros Alinhados</span>
+        <strong class="kpi-value" id="kpiRows">—</strong>
+        <small id="kpiDatasets">0 datasets Parquet</small>
+      </article>
+      <article class="card kpi">
+        <span class="kpi-label">Grupos (Experimento × Colar)</span>
+        <strong class="kpi-value" id="kpiGroups">—</strong>
+        <small>Validação StratifiedGroupKFold</small>
+      </article>
+      <article class="card kpi">
+        <span class="kpi-label">Melhor Acurácia (CV)</span>
+        <strong class="kpi-value accent" id="kpiAcc">—</strong>
+        <small id="kpiBestModel">—</small>
+      </article>
+      <article class="card kpi">
+        <span class="kpi-label">Melhor Macro F1</span>
+        <strong class="kpi-value accent" id="kpiF1">—</strong>
+        <small id="kpiBalAcc">Acurácia balanceada: —</small>
+      </article>
+    </section>
+
+    <!-- Distribuição de classes + Importância de atributos -->
+    <section class="two-col">
+      <article class="card">
+        <h2>Distribuição de Comportamentos</h2>
+        <div id="behaviorBars" class="bar-list"></div>
+      </article>
+      <article class="card">
+        <h2>Top Atributos Mais Importantes (Modelo Campeão)</h2>
+        <div id="featureBars" class="bar-list"></div>
+      </article>
+    </section>
+
+    <!-- Ranking de Modelos + Matriz de Confusão -->
+    <section class="card">
+      <div class="section-head">
+        <div>
+          <h2>Benchmark de Modelos (5-fold StratifiedGroupKFold)</h2>
+          <p class="hint">Clique em qualquer linha para inspecionar a matriz de confusão e métricas por classe.</p>
+        </div>
+        <div class="filters">
+          <label>
+            Cenário
+            <select id="filterScenario"><option value="">Todos</option></select>
+          </label>
+          <label>
+            Metodologia
+            <select id="filterMethod"><option value="">Todas</option></select>
+          </label>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Cenário</th>
+              <th>Metodologia</th>
+              <th>Algoritmo</th>
+              <th>Acurácia</th>
+              <th>Acc. Bal.</th>
+              <th>Macro F1</th>
+              <th>Tempo</th>
+            </tr>
+          </thead>
+          <tbody id="benchmarkBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Detalhe do modelo selecionado: Matriz de Confusão + Por Classe -->
+    <section class="two-col" id="modelDetailSection" hidden>
+      <article class="card">
+        <h2 id="cmTitle">Matriz de Confusão</h2>
+        <div id="confusionMatrix" class="cm-wrap"></div>
+      </article>
+      <article class="card">
+        <h2>Métricas por Comportamento</h2>
+        <div class="table-wrap">
+          <table class="data-table compact">
+            <thead>
+              <tr>
+                <th>Classe</th>
+                <th>Precision</th>
+                <th>Recall</th>
+                <th>F1-Score</th>
+                <th>Suporte</th>
+              </tr>
+            </thead>
+            <tbody id="perClassBody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- Explorador de Experimentos: Mapa GPS + Séries IMU -->
+    <section class="card">
+      <div class="section-head">
+        <div>
+          <h2>Explorador de Experimento — Trajetória GPS &amp; Sensores IMU</h2>
+          <p class="hint" id="seriesMeta">Selecione um grupo para visualizar o trajeto no pasto e os sinais de movimentação.</p>
+        </div>
+        <div class="filters">
+          <label>
+            Experimento / Colar
+            <select id="groupSelect"></select>
+          </label>
+        </div>
+      </div>
+
+      <div class="legend" id="behaviorLegend"></div>
+
+      <div class="two-col">
+        <div>
+          <h3 class="canvas-title">Trajetória GPS no Pasto (Latitude × Longitude)</h3>
+          <canvas id="gpsCanvas" width="560" height="360"></canvas>
+        </div>
+        <div>
+          <h3 class="canvas-title">Sinais IMU ao Longo do Tempo (`acc_mag` e `odba`)</h3>
+          <canvas id="imuCanvas" width="560" height="360"></canvas>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>
