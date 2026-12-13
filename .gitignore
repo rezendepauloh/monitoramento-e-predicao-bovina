@@ -1,0 +1,140 @@
+# ==============================================================================
+# Dados brutos, experimentos e artefatos pesados (NAO versionar no Git)
+# ==============================================================================
+[NEW] - Experimentos Embrapa/
+*Experimentos Embrapa*/
+data/*
+!data/README.md
+!data/sample/
+!data/sample/**
+
+# Arquivos de dados e modelos treinados grandes
+*.csv
+*.tsv
+*.parquet
+*.feather
+*.arrow
+*.arff
+*.h5
+*.hdf5
+*.pkl
+*.pickle
+*.joblib
+*.onnx
+*.pt
+*.pth
+*.bin
+!data/sample/*.csv
+!data/sample/*.json
+
+# ==============================================================================
+# Python / Data Science / ML
+# ==============================================================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Ambientes virtuais
+.venv/
+venv/
+ENV/
+env/
+.conda/
+
+# Ferramentas Python (pytest, mypy, ruff, uv, coverage)
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+.hypothesis/
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/*
+*.nbconvert.ipynb
+
+# Experiment tracking (MLflow, Optuna, W&B)
+mlruns/
+mlartifacts/
+wandb/
+*.db
+*.sqlite
+*.sqlite3
+
+# ==============================================================================
+# Web / Node.js / Frontend (PWA Collector & Dashboard)
+# ==============================================================================
+node_modules/
+.npm/
+.pnpm-store/
+.yarn/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.next/
+.svelte-kit/
+.nuxt/
+.astro/
+.vite/
+out/
+dist-ssr/
+*.local
+
+# ==============================================================================
+# Firmware / Embedded (PlatformIO / Arduino)
+# ==============================================================================
+.pio/
+!firmware/collar/lib/
+!firmware/collar/lib/**
+
+# ==============================================================================
+# Rust (Backend Axum / CLI / Tauri - caso utilizado)
+# ==============================================================================
+target/
+**/*.rs.bk
+*.pdb
+
+# ==============================================================================
+# Segredos, configuracoes locais e logs
+# ==============================================================================
+.env
+.env.*
+!.env.example
+*.log
+logs/
+
+# ==============================================================================
+# IDEs, editores e sistema operacional
+# ==============================================================================
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini
