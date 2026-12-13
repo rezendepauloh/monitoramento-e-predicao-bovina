@@ -6,7 +6,7 @@ import argparse
 from pathlib import Path
 
 from .models import DEFAULT_FAST_MODELS, MODEL_REGISTRY
-from .trainer import infer_parquet, run_benchmark, train_and_save_model
+from .trainer import ALL_SCENARIOS, infer_parquet, run_benchmark, train_and_save_model
 
 
 def _default_data_dir() -> Path:
@@ -25,6 +25,7 @@ def cmd_benchmark(args: argparse.Namespace) -> None:
         n_splits=args.splits,
         balanced=not args.unbalanced,
         drop_geo_coords=args.drop_geo_coords,
+        merge=not args.overwrite,
     )
     best = payload.get("best_run")
     if best:
@@ -75,12 +76,13 @@ def main() -> None:
 
     p_bench = sub.add_parser("benchmark", help="Executa benchmark comparativo em data/processed/")
     p_bench.add_argument("--data-dir", default=str(default_data))
-    p_bench.add_argument("--scenarios", nargs="+", default=["original", "reduced_10s"])
+    p_bench.add_argument("--scenarios", nargs="+", default=list(ALL_SCENARIOS))
     p_bench.add_argument("--methodologies", nargs="+", default=["jesus", "lomba", "rezende", "full"])
     p_bench.add_argument("--models", nargs="+", choices=list(MODEL_REGISTRY), default=list(DEFAULT_FAST_MODELS))
     p_bench.add_argument("--splits", type=int, default=5)
     p_bench.add_argument("--unbalanced", action="store_true", help="Desativa class_weight='balanced'")
     p_bench.add_argument("--drop-geo-coords", action="store_true", help="Remove lat/lon para testar generalização fora do pasto")
+    p_bench.add_argument("--overwrite", action="store_true", help="Zera benchmark_results.json em vez de acumular cenários")
     p_bench.set_defaults(func=cmd_benchmark)
 
     p_train = sub.add_parser("train", help="Treina e serializa (.joblib) um modelo específico")

@@ -32,6 +32,42 @@ def _extract_feature_importances(pipe: Any, feature_cols: list[str], top_k: int 
     ]
 
 
+ALL_SCENARIOS: tuple[str, ...] = (
+    "original",
+    "expanded",
+    "reduced_5s",
+    "reduced_10s",
+    "reduced_20s",
+    "reduced_30s",
+)
+
+
+def _run_key(run: dict[str, Any]) -> tuple[Any, ...]:
+    return (
+        run.get("scenario"),
+        run.get("methodology"),
+        run.get("model"),
+        bool(run.get("balanced", True)),
+        bool(run.get("drop_geo_coords", False)),
+    )
+
+
+def _write_benchmark_payload(out_json: Path, merged_map: dict[tuple[Any, ...], dict[str, Any]]) -> dict[str, Any]:
+    results = sorted(
+        merged_map.values(),
+        key=lambda r: (r["macro_f1"], r["balanced_accuracy"], r["accuracy"]),
+        reverse=True,
+    )
+    payload = {
+        "generated_at": datetime.now(UTC).isoformat(),
+        "total_runs": len(results),
+        "best_run": results[0] if results else None,
+        "runs": results,
+    }
+    out_json.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+    return payload
+
+
 def run_benchmark(
     processed_dir: Path,
     models_dir: Path,
@@ -42,15 +78,30 @@ def run_benchmark(
     n_splits: int = 5,
     balanced: bool = True,
     drop_geo_coords: bool = False,
+    merge: bool = True,
 ) -> dict[str, Any]:
-    """Roda benchmark comparativo sobre os Parquets processados e salva `benchmark_results.json`."""
+    """
+    Roda benchmark comparativo sobre os Parquets processados e salva `benchmark_results.json`.
+    Quando `merge=True` (padrão), preserva resultados de cenários executados anteriormente
+    e grava incrementalmente após cada modelo concluído.
+    """
     models_dir.mkdir(parents=True, exist_ok=True)
+    out_json = models_dir / "benchmark_results.json"
 
-    target_scenarios = scenarios or ["original", "reduced_10s"]
+    target_scenarios = scenarios or list(ALL_SCENARIOS)
     target_methods = methodologies or ["jesus", "lomba", "rezende", "full"]
     target_models = models or list(DEFAULT_FAST_MODELS)
 
-    results: list[dict[str, Any]] = []
+    merged_map: dict[tuple[Any, ...], dict[str, Any]] = {}
+    if merge and out_json.exists():
+        try:
+            existing = json.loads(out_json.read_text(encoding="utf-8"))
+            for old_run in existing.get("runs", []):
+                merged_map[_run_key(old_run)] = old_run
+        except (json.JSONDecodeError, OSError):
+            pass
+
+    payload = _write_benchmark_payload(out_json, merged_map)
     for scenario in target_scenarios:
         for method in target_methods:
             pq_path = processed_dir / f"{scenario}_{method}.parquet"
@@ -67,23 +118,14 @@ def run_benchmark(
                 )
                 res["scenario"] = scenario
                 res["methodology"] = method
-                results.append(res)
+                merged_map[_run_key(res)] = res
+                payload = _write_benchmark_payload(out_json, merged_map)
                 print(
                     f"[{scenario:11s} | {method:7s} | {model_name:19s}] "
                     f"acc={res['accuracy']:.3f}  bal_acc={res['balanced_accuracy']:.3f}  "
                     f"macro_f1={res['macro_f1']:.3f}  ({res['elapsed_seconds']:.1f}s)"
                 )
 
-    results.sort(key=lambda r: (r["macro_f1"], r["balanced_accuracy"], r["accuracy"]), reverse=True)
-
-    payload = {
-        "generated_at": datetime.now(UTC).isoformat(),
-        "total_runs": len(results),
-        "best_run": results[0] if results else None,
-        "runs": results,
-    }
-    out_json = models_dir / "benchmark_results.json"
-    out_json.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
     return payload
 
 

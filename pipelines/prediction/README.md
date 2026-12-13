@@ -45,11 +45,11 @@ uv sync
 uv run pytest -v
 uv run ruff check src tests
 
-# 3. Rodar benchmark comparativo (salva data/models/benchmark_results.json)
-uv run bovine-predict benchmark \
-  --scenarios original reduced_10s \
-  --methodologies jesus lomba rezende full \
-  --models logistic_regression decision_tree random_forest extra_trees hist_gb
+# 3. Rodar benchmark (acumula incrementalmente em data/models/benchmark_results.json)
+#    Pode rodar todos os 6 cenários de uma vez ou um cenário por vez:
+uv run bovine-predict benchmark --scenarios expanded
+uv run bovine-predict benchmark --scenarios original expanded reduced_5s reduced_10s reduced_20s reduced_30s
+#    (Use --overwrite se quiser zerar o benchmark_results.json anterior)
 
 # (Opcional) Testar generalização fora do pasto removendo lat/lon:
 uv run bovine-predict benchmark --scenarios original --methodologies full --models random_forest hist_gb --drop-geo-coords
@@ -66,5 +66,7 @@ uv run bovine-predict infer \
 
 ## Saídas geradas (em `data/models/`, ignorado pelo Git)
 
-- `benchmark_results.json`: ranking completo com acurácia, acurácia balanceada, Macro/Weighted F1, matrizes de confusão, métricas por classe e acurácia por grupo — consumido diretamente pelo `apps/dashboard`.
+- `benchmark_results.json`: ranking completo com acurácia, acurácia balanceada, Macro/Weighted F1, matrizes de confusão, métricas por classe e acurácia por grupo.
+  - **Modo incremental (padrão):** rodar um cenário por vez (ex.: `--scenarios expanded`) **mescla** os novos resultados preservando os cenários já executados e grava no disco a cada modelo concluído. Passe `--overwrite` somente se quiser zerar o histórico.
+  - **Integração automática com o Dashboard:** o `apps/dashboard` lê este arquivo direto do volume `./data` a cada requisição — basta recarregar a página (**F5**) no navegador após o término de qualquer cenário.
 - `<cenario>_<metodologia>_<modelo>.joblib` e `.meta.json`: pipeline treinado pronto para inferência e metadados/importância de atributos.

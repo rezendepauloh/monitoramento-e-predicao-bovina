@@ -6,7 +6,7 @@ import numpy as np
 import polars as pl
 
 from bovine_prediction.evaluate import CORE_BEHAVIORS, evaluate_dataset
-from bovine_prediction.trainer import infer_parquet, train_and_save_model
+from bovine_prediction.trainer import infer_parquet, run_benchmark, train_and_save_model
 
 
 def _make_synthetic_dataset(n_groups: int = 6, rows_per_group: int = 60) -> pl.DataFrame:
@@ -63,3 +63,20 @@ def test_train_save_and_infer_roundtrip(tmp_path: Path) -> None:
     assert "predicted_behavior" in pred_df.columns
     assert "prediction_confidence" in pred_df.columns
     assert pred_df.height == df.height
+
+
+def test_benchmark_merges_scenarios_incrementally(tmp_path: Path) -> None:
+    proc = tmp_path / "processed"
+    models = tmp_path / "models"
+    proc.mkdir()
+    df = _make_synthetic_dataset()
+    df.write_parquet(proc / "original_full.parquet")
+    df.write_parquet(proc / "expanded_full.parquet")
+
+    r1 = run_benchmark(proc, models, scenarios=["original"], methodologies=["full"], models=["decision_tree"], n_splits=3)
+    assert r1["total_runs"] == 1
+
+    r2 = run_benchmark(proc, models, scenarios=["expanded"], methodologies=["full"], models=["decision_tree"], n_splits=3)
+    assert r2["total_runs"] == 2
+    scenarios_saved = {r["scenario"] for r in r2["runs"]}
+    assert scenarios_saved == {"original", "expanded"}

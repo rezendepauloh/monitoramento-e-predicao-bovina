@@ -237,27 +237,45 @@ run_preprocessing() {
     [ -t 0 ] && read -r -p "Pressione ENTER para continuar..." _
 }
 
+run_benchmark_scenarios() {
+    local -a scenarios=("$@")
+    echo -e "\n${C_CYAN}Rodando benchmark para cenário(s): ${scenarios[*]}${C_RESET}"
+    echo -e "${C_GRAY}Os resultados serão mesclados em ./data/models/benchmark_results.json (basta dar F5 no Dashboard).${C_RESET}\n"
+    docker compose --profile pipeline run --rm --build prediction \
+        benchmark --data-dir /data \
+        --scenarios "${scenarios[@]}" \
+        --methodologies jesus lomba rezende full \
+        --models logistic_regression decision_tree random_forest extra_trees hist_gb
+}
+
 run_prediction() {
     check_docker
     clear
     echo -e "${C_CYAN}${C_BOLD}Pipeline de Predição (scikit-learn / StratifiedGroupKFold)${C_RESET}"
+    echo -e "${C_GRAY}Cada cenário acumula automaticamente no benchmark_results.json (Dashboard atualiza no F5).${C_RESET}\n"
     echo -e "  ${C_GREEN}1${C_RESET} - Treinar modelo campeão rápido (original / full / random_forest ~45s)"
-    echo -e "  ${C_GREEN}2${C_RESET} - Benchmark completo (original + reduced_10s × 4 metodologias × 5 modelos ~20min)"
+    echo -e "  ${C_CYAN}2${C_RESET} - Benchmark cenário: ${C_BOLD}original${C_RESET} (~11 min)"
+    echo -e "  ${C_CYAN}3${C_RESET} - Benchmark cenário: ${C_BOLD}expanded${C_RESET} (~11 min)"
+    echo -e "  ${C_CYAN}4${C_RESET} - Benchmark cenário: ${C_BOLD}reduced_5s${C_RESET} (~11 min)"
+    echo -e "  ${C_CYAN}5${C_RESET} - Benchmark cenário: ${C_BOLD}reduced_10s${C_RESET} (~11 min)"
+    echo -e "  ${C_CYAN}6${C_RESET} - Benchmark cenário: ${C_BOLD}reduced_20s${C_RESET} (~11 min)"
+    echo -e "  ${C_CYAN}7${C_RESET} - Benchmark cenário: ${C_BOLD}reduced_30s${C_RESET} (~11 min)"
+    echo -e "  ${C_MAGENTA}8${C_RESET} - Benchmark COMPLETO: ${C_BOLD}todos os 6 cenários${C_RESET} (~1h10min)"
     echo -e "  ${C_RED}0${C_RESET} - Voltar"
     echo ""
-    read -r -p "Escolha [0-2]: " sub
+    read -r -p "Escolha [0-8]: " sub
     case "$sub" in
         1)
             docker compose --profile pipeline run --rm --build prediction \
                 train --data-dir /data --scenario original --methodology full --model random_forest
             ;;
-        2)
-            docker compose --profile pipeline run --rm --build prediction \
-                benchmark --data-dir /data \
-                --scenarios original reduced_10s \
-                --methodologies jesus lomba rezende full \
-                --models logistic_regression decision_tree random_forest extra_trees hist_gb
-            ;;
+        2) run_benchmark_scenarios original ;;
+        3) run_benchmark_scenarios expanded ;;
+        4) run_benchmark_scenarios reduced_5s ;;
+        5) run_benchmark_scenarios reduced_10s ;;
+        6) run_benchmark_scenarios reduced_20s ;;
+        7) run_benchmark_scenarios reduced_30s ;;
+        8) run_benchmark_scenarios original expanded reduced_5s reduced_10s reduced_20s reduced_30s ;;
         0) return 0 ;;
         *) echo -e "${C_RED}Opção inválida.${C_RESET}" ;;
     esac

@@ -19,9 +19,11 @@ Ou usar diretamente via flags:
 ./00-iniciar.sh --dashboard   # Sobe somente o Dashboard Web (:8000)
 ./00-iniciar.sh --collector   # Sobe somente o Apis Coletor PWA (:8080)
 ./00-iniciar.sh --preprocess  # Executa o pipeline de pré-processamento (Polars)
-./00-iniciar.sh --predict     # Executa treino ou benchmark de ML (scikit-learn)
+./00-iniciar.sh --predict     # Abre menu de ML (1 cenário por vez ou todos os 6)
 ./00-iniciar.sh --down        # Para todos os containers
 ```
+
+> **Execução incremental e Dashboard ao vivo:** os benchmarks acumulam resultados em `data/models/benchmark_results.json` sem sobrescrever cenários anteriores — você pode rodar um cenário por vez (`original`, `expanded`, `reduced_5s`..`reduced_30s`) e apenas pressionar **F5** no Dashboard para ver os novos resultados imediatamente.
 
 > **Sem Docker:** cada módulo Python (`pipelines/preprocessing`, `pipelines/prediction` e `apps/dashboard`) possui seu próprio `pyproject.toml` + `uv.lock` (basta `uv sync` ou `pip install -e .`). Consulte o `README.md` de cada pasta abaixo.
 
