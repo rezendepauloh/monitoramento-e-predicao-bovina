@@ -15,9 +15,10 @@ C_RED="\033[31m"
 C_MAGENTA="\033[35m"
 C_GRAY="\033[90m"
 
+APP_VERSION="$(tr -d ' \r\n' < VERSION 2>/dev/null || echo '1.0.0')"
 DASHBOARD_PORT="${DASHBOARD_PORT:-8000}"
 COLLECTOR_PORT="${COLLECTOR_PORT:-8080}"
-export DASHBOARD_PORT COLLECTOR_PORT
+export APP_VERSION DASHBOARD_PORT COLLECTOR_PORT
 
 check_docker() {
     if ! command -v docker >/dev/null 2>&1; then
@@ -284,39 +285,11 @@ run_prediction() {
 }
 
 run_tests() {
-    check_docker
     clear
-    echo -e "${C_CYAN}${C_BOLD}Executando testes automatizados de todos os módulos...${C_RESET}\n"
-    local failed=0
-
-    echo -e "${C_YELLOW}[1/4] pipelines/preprocessing (pytest)${C_RESET}"
-    docker compose --profile pipeline run --rm --entrypoint uv preprocessing run --no-sync pytest -v || failed=1
-
-    echo -e "\n${C_YELLOW}[2/4] pipelines/prediction (pytest)${C_RESET}"
-    docker compose --profile pipeline run --rm --entrypoint uv prediction run --no-sync pytest -v || failed=1
-
-    echo -e "\n${C_YELLOW}[3/4] apps/dashboard (pytest local via uv)${C_RESET}"
-    if command -v uv >/dev/null 2>&1; then
-        (cd apps/dashboard && uv run pytest -v) || failed=1
-    else
-        echo -e "${C_GRAY}  uv local não encontrado; pulando pytest do dashboard.${C_RESET}"
-    fi
-
-    echo -e "\n${C_YELLOW}[4/4] apps/collector (node --test)${C_RESET}"
-    if command -v node >/dev/null 2>&1; then
-        node --test apps/collector/tests/core.test.mjs || failed=1
-    else
-        echo -e "${C_GRAY}  node local não encontrado; pulando testes do collector.${C_RESET}"
-    fi
-
-    echo ""
-    if [ "$failed" -eq 0 ]; then
-        echo -e "${C_GREEN}[OK] Todas as suítes de teste passaram!${C_RESET}"
-    else
-        echo -e "${C_RED}[ERRO] Alguma suíte de testes falhou.${C_RESET}"
-    fi
+    python3 tests/run_all.py
+    local status=$?
     [ -t 0 ] && read -r -p "Pressione ENTER para continuar..." _
-    return "$failed"
+    return "$status"
 }
 
 rebuild_all() {
@@ -338,7 +311,7 @@ stop_system() {
 show_menu() {
     clear
     echo -e "${C_CYAN}${C_BOLD}╔═════════════════════════════════════════════════════════════════╗${C_RESET}"
-    echo -e "${C_CYAN}${C_BOLD}║       MONITORAMENTO E PREDIÇÃO BOVINA — EMBRAPA / UFMS          ║${C_RESET}"
+    echo -e "${C_CYAN}${C_BOLD}║   MONITORAMENTO E PREDIÇÃO BOVINA v${APP_VERSION} — EMBRAPA / UFMS     ║${C_RESET}"
     echo -e "${C_CYAN}${C_BOLD}║                                                                 ║${C_RESET}"
     echo -e "${C_CYAN}${C_BOLD}║${C_RESET}  ${C_BOLD}Aplicações Web (Docker Compose):${C_RESET}                               ${C_CYAN}${C_BOLD}║${C_RESET}"
     echo -e "${C_CYAN}${C_BOLD}║${C_RESET}  ${C_GREEN}1${C_RESET} - Iniciar TUDO (Dashboard :${DASHBOARD_PORT} + Apis Coletor :${COLLECTOR_PORT})        ${C_CYAN}${C_BOLD}║${C_RESET}"

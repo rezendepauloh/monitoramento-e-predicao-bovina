@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+from importlib.metadata import PackageNotFoundError
+from importlib.metadata import version as pkg_version
 from pathlib import Path
 from typing import Any
 
@@ -38,13 +40,27 @@ def _load_dataset(data_dir: Path, scenario: str = "original", methodology: str =
     )
 
 
+def _read_app_version() -> str:
+    parents = Path(__file__).resolve().parents
+    for idx in (4, 3, 2):
+        if len(parents) > idx:
+            vf = parents[idx] / "VERSION"
+            if vf.exists():
+                return vf.read_text(encoding="utf-8").strip()
+    try:
+        return pkg_version("bovine-dashboard")
+    except PackageNotFoundError:
+        return "1.0.0"
+
+
 def create_app(data_dir: Path | None = None, static_dir: Path | None = None) -> FastAPI:
     resolved_data = data_dir if data_dir is not None else _default_data_dir()
     resolved_static = static_dir or (Path(__file__).resolve().parents[2] / "static")
+    app_version = _read_app_version()
 
     app = FastAPI(
         title="Monitoramento e Predição Bovina — Dashboard",
-        version="0.1.0",
+        version=app_version,
     )
 
     @app.get("/api/overview")
@@ -57,6 +73,7 @@ def create_app(data_dir: Path | None = None, static_dir: Path | None = None) -> 
         model_meta = _load_json_if_exists(meta_files[-1]) if meta_files else None
 
         return {
+            "version": app_version,
             "has_preprocessing": prep is not None,
             "has_benchmark": bench is not None,
             "preprocessing": {
