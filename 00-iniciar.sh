@@ -249,18 +249,55 @@ run_benchmark_scenarios() {
         --models logistic_regression decision_tree random_forest extra_trees hist_gb
 }
 
+scenario_status_tag() {
+    local target="$1"
+    python3 - "$target" << 'PYEOF' 2>/dev/null || printf '\033[90m(pendente)\033[0m'
+import json, sys
+from datetime import datetime
+from pathlib import Path
+
+target = sys.argv[1]
+if target == "__trained_model__":
+    meta_path = Path("data/models/original_full_random_forest.meta.json")
+    if not meta_path.exists():
+        print("\033[90m(pendente)\033[0m", end="")
+        sys.exit(0)
+    data = json.loads(meta_path.read_text(encoding="utf-8"))
+    ts_raw = data.get("trained_at")
+    dt = datetime.fromisoformat(ts_raw).astimezone() if ts_raw else datetime.fromtimestamp(meta_path.stat().st_mtime)
+    print(f"\033[32m(✔ treinado em {dt.strftime('%d/%m/%Y %H:%M:%S')})\033[0m", end="")
+    sys.exit(0)
+
+bench_path = Path("data/models/benchmark_results.json")
+if not bench_path.exists():
+    print("\033[90m(pendente)\033[0m", end="")
+    sys.exit(0)
+
+data = json.loads(bench_path.read_text(encoding="utf-8"))
+runs = [r for r in data.get("runs", []) if r.get("scenario") == target]
+if not runs:
+    print("\033[90m(pendente)\033[0m", end="")
+    sys.exit(0)
+
+timestamps = [r.get("evaluated_at") for r in runs if r.get("evaluated_at")]
+ts_raw = max(timestamps) if timestamps else data.get("generated_at")
+dt = datetime.fromisoformat(ts_raw).astimezone() if ts_raw else datetime.fromtimestamp(bench_path.stat().st_mtime)
+print(f"\033[32m(✔ rodado em {dt.strftime('%d/%m/%Y %H:%M:%S')} · {len(runs)} modelos)\033[0m", end="")
+PYEOF
+}
+
 run_prediction() {
     check_docker
     clear
     echo -e "${C_CYAN}${C_BOLD}Pipeline de Predição (scikit-learn / StratifiedGroupKFold)${C_RESET}"
     echo -e "${C_GRAY}Cada cenário acumula automaticamente no benchmark_results.json (Dashboard atualiza no F5).${C_RESET}\n"
-    echo -e "  ${C_GREEN}1${C_RESET} - Treinar modelo campeão rápido (original / full / random_forest ~45s)"
-    echo -e "  ${C_CYAN}2${C_RESET} - Benchmark cenário: ${C_BOLD}original${C_RESET} (~11 min)"
-    echo -e "  ${C_CYAN}3${C_RESET} - Benchmark cenário: ${C_BOLD}expanded${C_RESET} (~11 min)"
-    echo -e "  ${C_CYAN}4${C_RESET} - Benchmark cenário: ${C_BOLD}reduced_5s${C_RESET} (~11 min)"
-    echo -e "  ${C_CYAN}5${C_RESET} - Benchmark cenário: ${C_BOLD}reduced_10s${C_RESET} (~11 min)"
-    echo -e "  ${C_CYAN}6${C_RESET} - Benchmark cenário: ${C_BOLD}reduced_20s${C_RESET} (~11 min)"
-    echo -e "  ${C_CYAN}7${C_RESET} - Benchmark cenário: ${C_BOLD}reduced_30s${C_RESET} (~11 min)"
+    echo -e "  ${C_GREEN}1${C_RESET} - Treinar modelo campeão rápido (~45s)        $(scenario_status_tag __trained_model__)"
+    echo -e "  ${C_CYAN}2${C_RESET} - Benchmark cenário: ${C_BOLD}original${C_RESET}    (~11 min)    $(scenario_status_tag original)"
+    echo -e "  ${C_CYAN}3${C_RESET} - Benchmark cenário: ${C_BOLD}expanded${C_RESET}    (~11 min)    $(scenario_status_tag expanded)"
+    echo -e "  ${C_CYAN}4${C_RESET} - Benchmark cenário: ${C_BOLD}reduced_5s${C_RESET}  (~11 min)    $(scenario_status_tag reduced_5s)"
+    echo -e "  ${C_CYAN}5${C_RESET} - Benchmark cenário: ${C_BOLD}reduced_10s${C_RESET} (~11 min)    $(scenario_status_tag reduced_10s)"
+    echo -e "  ${C_CYAN}6${C_RESET} - Benchmark cenário: ${C_BOLD}reduced_20s${C_RESET} (~11 min)    $(scenario_status_tag reduced_20s)"
+    echo -e "  ${C_CYAN}7${C_RESET} - Benchmark cenário: ${C_BOLD}reduced_30s${C_RESET} (~11 min)    $(scenario_status_tag reduced_30s)"
     echo -e "  ${C_MAGENTA}8${C_RESET} - Benchmark COMPLETO: ${C_BOLD}todos os 6 cenários${C_RESET} (~1h10min)"
     echo -e "  ${C_RED}0${C_RESET} - Voltar"
     echo ""

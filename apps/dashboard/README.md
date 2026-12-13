@@ -4,10 +4,12 @@ Aplicação web interativa (**FastAPI + Polars + HTML/CSS/JS + Canvas nativo**) 
 
 ## Funcionalidades
 
-- **KPIs e Distribuição de Comportamentos:** total de registros alinhados, grupos (`exp_XX_ColarYY`), melhor acurácia e Macro F1 do benchmark.
-- **Importância de Atributos:** ranking visual dos atributos mais relevantes do modelo campeão (`data/models/*.meta.json`).
-- **Benchmark Interativo + Matriz de Confusão:** tabela filtrável por Cenário e Metodologia; ao clicar em qualquer modelo, exibe a **Matriz de Confusão em heatmap** e as métricas por comportamento (*Precision*, *Recall*, *F1-Score* e *Suporte*).
-- **Explorador de Experimentos:** seletor de grupo (`exp_XX_ColarYY`) com **trajetória GPS no pasto colorida por comportamento** e **séries temporais de IMU (`acc_mag` e `odba`)**.
+- **KPIs & Comparativo Dissertação (2019) vs. Pipeline Atual:** total de registros alinhados, grupos (`exp_XX_ColarYY`), melhor acurácia, Macro F1 e ganho direto sobre a média de 48% (17,3 dias) publicada em 2019.
+- **Mapa Comparativo Cenários × Metodologias:** heatmap interativo (alternável entre Acurácia, Macro F1 e Acurácia Balanceada) que filtra a tabela ao clicar em qualquer célula.
+- **Importância de Atributos & Distribuição de Comportamentos:** ranking visual dos top atributos do modelo campeão (`data/models/*.meta.json`) e contagem global de classes.
+- **Modal "Raio-X do Modelo" (`<dialog>`):** botão dedicado em cada linha do benchmark abrindo KPIs individuais, **Matriz de Confusão** (alternável entre contagens absolutas e `%` Recall), métricas por comportamento, **gráfico de acurácia por grupo (`per_group_accuracy`)**, lista de atributos e exportação JSON.
+- **Explorador de Experimentos:** seletor de grupo (`exp_XX_ColarYY`) com **resumo estatístico do animal** (distância percorrida, velocidade média/máxima, barra proporcional de comportamentos), **trajetória GPS no pasto** e **séries temporais de IMU (`acc_mag` e `odba`)**.
+- **Cobertura dos 21 Experimentos:** tabela completa com todos os 36 colares alinhados e o modo de alinhamento temporal detectado (`timestamp_wall` / `timestamp_utc`).
 - **Fallback automático:** se os arquivos Parquet completos em `data/processed/` não estiverem presentes (por exemplo, em um clone limpo do GitHub), utiliza automaticamente `data/sample/sample_processed.csv`.
 
 ## Como executar

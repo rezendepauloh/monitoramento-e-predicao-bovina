@@ -118,6 +118,7 @@ def run_benchmark(
                 )
                 res["scenario"] = scenario
                 res["methodology"] = method
+                res["evaluated_at"] = datetime.now(UTC).isoformat()
                 merged_map[_run_key(res)] = res
                 payload = _write_benchmark_payload(out_json, merged_map)
                 print(

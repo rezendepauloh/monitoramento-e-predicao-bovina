@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>Monitoramento e Predição Bovina — Dashboard</title>
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
@@ -14,7 +15,10 @@
         <h1>Monitoramento e Predição Bovina</h1>
         <p class="subtitle">Pecuária de Precisão · Embrapa Gado de Corte &amp; FACOM/UFMS</p>
       </div>
-      <div class="header-badge" id="modelBadge">Carregando...</div>
+      <div class="header-meta">
+        <span class="version-pill" id="versionPill">v1.2.0</span>
+        <span class="header-badge" id="modelBadge">Carregando...</span>
+      </div>
     </header>
 
     <!-- KPIs principais -->
@@ -41,6 +45,55 @@
       </article>
     </section>
 
+    <!-- Feature #3: Comparativo Dissertação (2019) vs Pipeline Novo -->
+    <section class="card compare-card" aria-label="Comparativo Dissertação 2019 vs Novo Pipeline">
+      <div class="section-head">
+        <div>
+          <h2>Evolução Científica — Dissertação (2019) vs. Pipeline Atual</h2>
+          <p class="hint">Comparação direta entre o melhor marco publicado na dissertação (Cenário Expandido, Tabela 15 e Tabela 28) e o pipeline vetorizado atual.</p>
+        </div>
+      </div>
+      <div class="compare-grid">
+        <div class="compare-box legacy">
+          <span class="compare-tag">Dissertação 2019 (Pandas + GroupKFold)</span>
+          <div class="compare-metrics">
+            <div><strong>48,0%</strong><span>Média no Expandido (pico 54%)</span></div>
+            <div><strong>17,3 dias</strong><span>Tempo de processamento (415h)</span></div>
+            <div><strong>19 grupos</strong><span>Sem atributos físicos ODBA/pitch</span></div>
+          </div>
+        </div>
+        <div class="compare-box modern">
+          <span class="compare-tag">Pipeline Atual (Polars + StratifiedGroupKFold + IMU Físico)</span>
+          <div class="compare-metrics">
+            <div><strong id="cmpAcc">—</strong><span id="cmpAccDelta">Ganho sobre 2019</span></div>
+            <div><strong id="cmpTime">—</strong><span>Tempo por modelo 5-fold CV</span></div>
+            <div><strong id="cmpGroups">—</strong><span>100% dos 21 experimentos recuperados</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Feature #2: Heatmap Cenários × Metodologias -->
+    <section class="card">
+      <div class="section-head">
+        <div>
+          <h2>Mapa Comparativo — Cenários × Metodologias</h2>
+          <p class="hint">Melhor algoritmo em cada combinação de Cenário e Metodologia. Clique em uma célula para filtrar a tabela abaixo.</p>
+        </div>
+        <div class="filters">
+          <label>
+            Métrica no Heatmap
+            <select id="heatmapMetric">
+              <option value="accuracy">Acurácia (%)</option>
+              <option value="macro_f1">Macro F1</option>
+              <option value="balanced_accuracy">Acurácia Balanceada (%)</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div id="scenarioMatrix" class="cm-wrap"></div>
+    </section>
+
     <!-- Distribuição de classes + Importância de atributos -->
     <section class="two-col">
       <article class="card">
@@ -53,12 +106,12 @@
       </article>
     </section>
 
-    <!-- Ranking de Modelos + Matriz de Confusão -->
+    <!-- Ranking de Modelos com botão "Raio-X" dedicado -->
     <section class="card">
       <div class="section-head">
         <div>
           <h2>Benchmark de Modelos (5-fold StratifiedGroupKFold)</h2>
-          <p class="hint">Clique em qualquer linha para inspecionar a matriz de confusão e métricas por classe.</p>
+          <p class="hint" id="benchmarkSubtitle">Clique em <strong>Raio-X</strong> para abrir a análise completa exclusiva daquele modelo.</p>
         </div>
         <div class="filters">
           <label>
@@ -83,6 +136,7 @@
               <th>Acc. Bal.</th>
               <th>Macro F1</th>
               <th>Tempo</th>
+              <th>Ação</th>
             </tr>
           </thead>
           <tbody id="benchmarkBody"></tbody>
@@ -90,37 +144,12 @@
       </div>
     </section>
 
-    <!-- Detalhe do modelo selecionado: Matriz de Confusão + Por Classe -->
-    <section class="two-col" id="modelDetailSection" hidden>
-      <article class="card">
-        <h2 id="cmTitle">Matriz de Confusão</h2>
-        <div id="confusionMatrix" class="cm-wrap"></div>
-      </article>
-      <article class="card">
-        <h2>Métricas por Comportamento</h2>
-        <div class="table-wrap">
-          <table class="data-table compact">
-            <thead>
-              <tr>
-                <th>Classe</th>
-                <th>Precision</th>
-                <th>Recall</th>
-                <th>F1-Score</th>
-                <th>Suporte</th>
-              </tr>
-            </thead>
-            <tbody id="perClassBody"></tbody>
-          </table>
-        </div>
-      </article>
-    </section>
-
-    <!-- Explorador de Experimentos: Mapa GPS + Séries IMU -->
+    <!-- Explorador de Experimentos: Resumo Estatístico + Mapa GPS + Séries IMU -->
     <section class="card">
       <div class="section-head">
         <div>
-          <h2>Explorador de Experimento — Trajetória GPS &amp; Sensores IMU</h2>
-          <p class="hint" id="seriesMeta">Selecione um grupo para visualizar o trajeto no pasto e os sinais de movimentação.</p>
+          <h2>Explorador de Experimento — Trajetória GPS, Sensores IMU &amp; Resumo do Animal</h2>
+          <p class="hint" id="seriesMeta">Selecione um grupo para visualizar o trajeto no pasto, estatísticas e sinais de movimentação.</p>
         </div>
         <div class="filters">
           <label>
@@ -129,6 +158,15 @@
           </label>
         </div>
       </div>
+
+      <!-- Feature #4: Resumo Estatístico do Animal -->
+      <div class="animal-stats-grid" id="animalStatsGrid">
+        <div class="stat-pill"><span>Distância Percorrida</span><strong id="statDist">—</strong></div>
+        <div class="stat-pill"><span>Velocidade Média</span><strong id="statMeanSpd">—</strong></div>
+        <div class="stat-pill"><span>Velocidade Máxima</span><strong id="statMaxSpd">—</strong></div>
+        <div class="stat-pill"><span>Formato Original</span><strong id="statFmt">—</strong></div>
+      </div>
+      <div id="animalBehaviorBar" class="stacked-bar" aria-label="Proporção de comportamentos do animal"></div>
 
       <div class="legend" id="behaviorLegend"></div>
 
@@ -143,7 +181,88 @@
         </div>
       </div>
     </section>
+
+    <!-- Feature #5: Painel de Cobertura dos 21 Experimentos -->
+    <section class="card">
+      <div class="section-head">
+        <div>
+          <h2>Cobertura dos 21 Experimentos da Embrapa (36 Colares Alinhados)</h2>
+          <p class="hint">Resumo de ingestão e alinhamento temporal (`join_asof`) de cada arquivo bruto em `data/raw/exp_*`.</p>
+        </div>
+      </div>
+      <div class="table-wrap coverage-wrap">
+        <table class="data-table compact">
+          <thead>
+            <tr>
+              <th>Experimento</th>
+              <th>Colar</th>
+              <th>Leituras Brutas</th>
+              <th>Anotações Apis</th>
+              <th>Linhas Alinhadas</th>
+              <th>Alinhamento Temporal</th>
+            </tr>
+          </thead>
+          <tbody id="coverageBody"></tbody>
+        </table>
+      </div>
+    </section>
   </div>
+
+  <!-- Feature #1: Modal nativo "Raio-X do Modelo" (<dialog> seguindo Modern Web Guidance) -->
+  <dialog id="modelModal" closedby="any" aria-labelledby="modalTitle">
+    <div class="dialog-head">
+      <div>
+        <h1 id="modalTitle">Raio-X do Modelo</h1>
+        <p class="hint" id="modalSubtitle">—</p>
+      </div>
+      <div class="dialog-head-actions">
+        <button type="button" class="btn-secondary" id="downloadModelJsonBtn">Baixar JSON</button>
+        <button type="button" class="btn-secondary" id="closeModelModalBtn" aria-label="Fechar janela">Fechar ✕</button>
+      </div>
+    </div>
+
+    <div class="dialog-body">
+      <div class="modal-kpi-grid" id="modalKpis"></div>
+
+      <div class="two-col">
+        <div class="subcard">
+          <div class="subcard-head">
+            <h2>Matriz de Confusão</h2>
+            <button type="button" class="btn-chip" id="toggleCmModeBtn">Mostrar em %</button>
+          </div>
+          <div id="modalConfusionMatrix" class="cm-wrap"></div>
+        </div>
+
+        <div class="subcard">
+          <h2>Métricas por Comportamento</h2>
+          <div class="table-wrap">
+            <table class="data-table compact">
+              <thead>
+                <tr>
+                  <th>Classe</th>
+                  <th>Precision</th>
+                  <th>Recall</th>
+                  <th>F1-Score</th>
+                  <th>Suporte</th>
+                </tr>
+              </thead>
+              <tbody id="modalPerClassBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="subcard">
+        <h2>Acurácia por Grupo (Experimento × Colar — Validação StratifiedGroupKFold)</h2>
+        <div id="modalGroupBars" class="group-bar-grid"></div>
+      </div>
+
+      <div class="subcard">
+        <h2>Atributos Utilizados no Treinamento (<span id="modalFeatCount">0</span>)</h2>
+        <div id="modalFeatureChips" class="feature-chips"></div>
+      </div>
+    </div>
+  </dialog>
 
   <script type="module" src="/static/app.js"></script>
 </body>

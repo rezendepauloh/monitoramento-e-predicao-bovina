@@ -13,6 +13,15 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
+DISSERTATION_BASELINE_2019: dict[str, Any] = {
+    "year": 2019,
+    "best_scenario": "Expandido",
+    "mean_accuracy": 0.48,
+    "best_accuracy": 0.54,
+    "processing_hours": 415.427,
+    "processing_days": 17.3,
+}
+
 
 def _default_data_dir() -> Path:
     parents = Path(__file__).resolve().parents
@@ -50,7 +59,56 @@ def _read_app_version() -> str:
     try:
         return pkg_version("bovine-dashboard")
     except PackageNotFoundError:
-        return "1.0.0"
+        return "1.2.0"
+
+
+def _compute_series_stats(sub: pl.DataFrame) -> dict[str, Any]:
+    total = sub.height
+    beh_counts = (
+        sub.group_by("behavior")
+        .len()
+        .sort("len", descending=True)
+        .to_dicts()
+    )
+    breakdown = [
+        {
+            "behavior": row["behavior"],
+            "count": int(row["len"]),
+            "pct": round(float(row["len"]) / total, 4) if total else 0.0,
+        }
+        for row in beh_counts
+    ]
+
+    total_distance_m = 0.0
+    if "distance_m" in sub.columns:
+        val = sub["distance_m"].fill_null(0.0).sum()
+        total_distance_m = float(val) if val is not None else 0.0
+    elif "cum_distance_m" in sub.columns:
+        val = sub["cum_distance_m"].max()
+        total_distance_m = float(val) if val is not None else 0.0
+
+    mean_speed_mps = 0.0
+    max_speed_mps = 0.0
+    if "speed_mps" in sub.columns:
+        s_valid = sub["speed_mps"].drop_nulls()
+        if s_valid.len() > 0:
+            mean_speed_mps = float(s_valid.mean() or 0.0)
+            max_speed_mps = float(s_valid.max() or 0.0)
+
+    source_format = str(sub["source_format"][0]) if "source_format" in sub.columns and total > 0 else "unknown"
+    start_time = str(sub["timestamp"][0]) if "timestamp" in sub.columns and total > 0 else None
+    end_time = str(sub["timestamp"][-1]) if "timestamp" in sub.columns and total > 0 else None
+
+    return {
+        "total_rows": total,
+        "total_distance_m": round(total_distance_m, 1),
+        "mean_speed_mps": round(mean_speed_mps, 3),
+        "max_speed_mps": round(max_speed_mps, 3),
+        "source_format": source_format,
+        "start_time": start_time,
+        "end_time": end_time,
+        "behavior_breakdown": breakdown,
+    }
 
 
 def create_app(data_dir: Path | None = None, static_dir: Path | None = None) -> FastAPI:
@@ -68,24 +126,29 @@ def create_app(data_dir: Path | None = None, static_dir: Path | None = None) -> 
         prep = _load_json_if_exists(resolved_data / "processed" / "preprocessing_summary.json")
         bench = _load_json_if_exists(resolved_data / "models" / "benchmark_results.json")
 
-        # Carrega metadados do modelo salvo mais recente (para feature importances)
         meta_files = sorted((resolved_data / "models").glob("*.meta.json")) if (resolved_data / "models").exists() else []
         model_meta = _load_json_if_exists(meta_files[-1]) if meta_files else None
+
+        all_runs = bench.get("runs", []) if bench else []
+        best_by_acc = max(all_runs, key=lambda r: r.get("accuracy", 0.0), default=None)
 
         return {
             "version": app_version,
             "has_preprocessing": prep is not None,
             "has_benchmark": bench is not None,
+            "dissertation_baseline": DISSERTATION_BASELINE_2019,
             "preprocessing": {
                 "total_aligned_rows": prep.get("total_aligned_rows", 0) if prep else 0,
                 "total_groups": prep.get("total_groups", 0) if prep else 0,
                 "behavior_counts": prep.get("behavior_counts", {}) if prep else {},
                 "datasets_count": len(prep.get("outputs", [])) if prep else 0,
+                "alignments": prep.get("alignments", []) if prep else [],
             },
             "benchmark": {
                 "generated_at": bench.get("generated_at") if bench else None,
                 "total_runs": bench.get("total_runs", 0) if bench else 0,
                 "best_run": bench.get("best_run") if bench else None,
+                "best_by_accuracy": best_by_acc,
             },
             "feature_importances": model_meta.get("top_feature_importances", []) if model_meta else [],
             "saved_model": {
@@ -104,11 +167,34 @@ def create_app(data_dir: Path | None = None, static_dir: Path | None = None) -> 
     ) -> dict[str, Any]:
         bench = _load_json_if_exists(resolved_data / "models" / "benchmark_results.json")
         if not bench:
-            return {"runs": [], "scenarios": [], "methodologies": []}
+            return {"runs": [], "scenarios": [], "methodologies": [], "matrix": {}}
 
         all_runs = bench.get("runs", [])
-        scenarios = sorted({r.get("scenario", "") for r in all_runs if r.get("scenario")})
-        methodologies = sorted({r.get("methodology", "") for r in all_runs if r.get("methodology")})
+        scenario_order = ["original", "expanded", "reduced_5s", "reduced_10s", "reduced_20s", "reduced_30s"]
+        method_order = ["jesus", "lomba", "rezende", "full"]
+
+        present_scenarios = {r.get("scenario", "") for r in all_runs if r.get("scenario")}
+        present_methods = {r.get("methodology", "") for r in all_runs if r.get("methodology")}
+
+        scenarios = [s for s in scenario_order if s in present_scenarios] + sorted(present_scenarios - set(scenario_order))
+        methodologies = [m for m in method_order if m in present_methods] + sorted(present_methods - set(method_order))
+
+        # Matriz Cenário × Metodologia com melhor resultado em cada célula
+        matrix: dict[str, dict[str, dict[str, Any]]] = {}
+        for r in all_runs:
+            sc = r.get("scenario")
+            me = r.get("methodology")
+            if not sc or not me:
+                continue
+            cell = matrix.setdefault(sc, {}).get(me)
+            if cell is None or r.get("macro_f1", 0.0) > cell.get("macro_f1", 0.0):
+                matrix[sc][me] = {
+                    "model": r.get("model"),
+                    "accuracy": r.get("accuracy", 0.0),
+                    "balanced_accuracy": r.get("balanced_accuracy", 0.0),
+                    "macro_f1": r.get("macro_f1", 0.0),
+                    "elapsed_seconds": r.get("elapsed_seconds", 0.0),
+                }
 
         filtered = [
             r
@@ -120,6 +206,7 @@ def create_app(data_dir: Path | None = None, static_dir: Path | None = None) -> 
             "runs": filtered,
             "scenarios": scenarios,
             "methodologies": methodologies,
+            "matrix": matrix,
         }
 
     @app.get("/api/groups")
@@ -153,6 +240,7 @@ def create_app(data_dir: Path | None = None, static_dir: Path | None = None) -> 
         if sub.height == 0:
             raise HTTPException(status_code=404, detail=f"Grupo não encontrado: {group_id}")
 
+        stats = _compute_series_stats(sub)
         total_rows = sub.height
         step = max(1, total_rows // max_points)
         sampled = sub.gather_every(step)
@@ -178,6 +266,7 @@ def create_app(data_dir: Path | None = None, static_dir: Path | None = None) -> 
             "group_id": group_id,
             "total_rows": total_rows,
             "returned_rows": len(rows),
+            "stats": stats,
             "points": rows,
         }
 
