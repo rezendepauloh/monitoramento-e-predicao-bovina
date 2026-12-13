@@ -2,32 +2,61 @@
 
 Ecossistema ponta a ponta de **Pecuária de Precisão** desenvolvido a partir da dissertação de mestrado *"Predição do Comportamento Bovino com Sensores de Posição e Movimentação"* (**Paulo Henrique Gonçalves Rezende**, FACOM/UFMS em parceria com a **Embrapa Gado de Corte**, 2019).
 
-O repositório organiza todo o ciclo de dados — da coleta de comportamentos em campo até o pré-processamento de sensores (GPS, acelerômetro, giroscópio e magnetômetro), treinamento de modelos de Aprendizado de Máquina e visualização interativa dos resultados.
+O repositório organiza todo o ciclo de dados — do firmware embarcado nos colares e coleta de comportamentos em campo até o pré-processamento vetorizado (Polars), treinamento de modelos de Aprendizado de Máquina (scikit-learn) e visualização interativa em dashboard web.
+
+## Início Rápido com Docker (Recomendado)
+
+Com **Docker** e **Docker Compose** instalados, basta rodar o launcher interativo na raiz do projeto:
+
+```bash
+./00-iniciar.sh
+```
+
+Ou usar diretamente via flags:
+
+```bash
+./00-iniciar.sh --all         # Sobe Dashboard (http://localhost:8000) + Apis Coletor (http://localhost:8080)
+./00-iniciar.sh --dashboard   # Sobe somente o Dashboard Web (:8000)
+./00-iniciar.sh --collector   # Sobe somente o Apis Coletor PWA (:8080)
+./00-iniciar.sh --preprocess  # Executa o pipeline de pré-processamento (Polars)
+./00-iniciar.sh --predict     # Executa treino ou benchmark de ML (scikit-learn)
+./00-iniciar.sh --down        # Para todos os containers
+```
+
+> **Sem Docker:** cada módulo Python (`pipelines/preprocessing`, `pipelines/prediction` e `apps/dashboard`) possui seu próprio `pyproject.toml` + `uv.lock` (basta `uv sync` ou `pip install -e .`). Consulte o `README.md` de cada pasta abaixo.
 
 ## Estrutura do Repositório
 
 ```text
 monitoramento-e-predicao-bovina/
+├── 00-iniciar.sh               # Launcher interativo (Docker Compose + links no console)
+├── compose.yaml                # Orquestração Docker (dashboard, collector, preprocessing, prediction)
 ├── apps/
-│   ├── collector/          # Software de coleta de comportamentos em campo (evolução do Apis / PWA offline)
-│   └── dashboard/          # Aplicação web de visualização (mapas GPS, sensores, métricas e predições)
+│   ├── collector/              # PWA offline-first de ultrabaixo consumo (evolução do Apis)
+│   └── dashboard/              # Dashboard Web (FastAPI + Polars + mapas GPS, IMU e matriz de confusão)
 ├── pipelines/
-│   ├── preprocessing/      # Ingestão, limpeza ($LAGM/GPS), alinhamento com Apis e geração de Cenários (Python + Polars)
-│   └── prediction/         # Treinamento (GroupKFold), validação e inferência de modelos de ML (scikit-learn / ONNX)
-├── firmware/               # Código embarcado e documentação dos colares de sensores (Arduino/IMU/GPS)
-├── data/                   # Dados locais (brutos/processados ignorados no Git; apenas data/sample/ é versionado)
-├── docs/                   # Dissertação de mestrado e documentação técnica do projeto
-├── LICENSE                 # Licença BSD 3-Clause
+│   ├── preprocessing/          # Ingestão, limpeza, join_asof e 6 Cenários × 4 Metodologias (Polars)
+│   └── prediction/             # Benchmark e treino sem leakage (StratifiedGroupKFold + scikit-learn)
+├── firmware/                   # Firmwares legados (v7/v10) + firmware refatorado ($BOV2 / PlatformIO)
+├── data/                       # Dados locais (raw/interim/processed/legacy fora do Git; sample/ versionado)
+├── docs/                       # Dissertação de mestrado completa em PDF
+├── LICENSE                     # Licença BSD 3-Clause
 └── .gitignore
 ```
 
-## Documentação Científica
+## Documentação por Módulo
 
-- Dissertação completa: [`docs/Dissertação - Texto final.pdf`](docs/Disserta%C3%A7%C3%A3o.pdf)
+- **Dissertação completa:** [`docs/Dissertação - Texto final.pdf`](docs/Disserta%C3%A7%C3%A3o%20-%20Texto%20final.pdf)
+- **Organização de dados (`raw`, `interim`, `processed`, `legacy`, `sample`):** [`data/README.md`](data/README.md)
+- **Firmware dos colares (Arduino Fio / PlatformIO / `$BOV2`):** [`firmware/README.md`](firmware/README.md)
+- **Coletor em campo (Apis PWA):** [`apps/collector/README.md`](apps/collector/README.md)
+- **Pré-processamento (Polars):** [`pipelines/preprocessing/README.md`](pipelines/preprocessing/README.md)
+- **Aprendizado de Máquina (scikit-learn):** [`pipelines/prediction/README.md`](pipelines/prediction/README.md)
+- **Dashboard Web (FastAPI):** [`apps/dashboard/README.md`](apps/dashboard/README.md)
 
 ## Política de Dados
 
-Os arquivos brutos e intermediários dos experimentos da Embrapa Gado de Corte (centenas de MB de registros dos colares e do Apis) **não são versionados neste repositório** por questões de tamanho e governança institucional. Apenas pequenas amostras sintéticas/anonimizadas em `data/sample/` são mantidas no Git para testes automatizados do pipeline.
+Os dados brutos, intermediários, modelos treinados e arquivos legados dos experimentos da Embrapa Gado de Corte **não são versionados no Git** por questões de volume e governança institucional. Apenas uma pequena amostra balanceada em `data/sample/sample_processed.csv` é mantida no repositório para testes e demonstração.
 
 ## Licença
 

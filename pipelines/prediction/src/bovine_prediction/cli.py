@@ -9,8 +9,9 @@ from .models import DEFAULT_FAST_MODELS, MODEL_REGISTRY
 from .trainer import infer_parquet, run_benchmark, train_and_save_model
 
 
-def _default_repo_root() -> Path:
-    return Path(__file__).resolve().parents[4]
+def _default_data_dir() -> Path:
+    parents = Path(__file__).resolve().parents
+    return (parents[4] / "data") if len(parents) > 4 else Path("/data")
 
 
 def cmd_benchmark(args: argparse.Namespace) -> None:
@@ -65,7 +66,7 @@ def cmd_infer(args: argparse.Namespace) -> None:
 
 
 def main() -> None:
-    default_data = _default_repo_root() / "data"
+    default_data = _default_data_dir()
     parser = argparse.ArgumentParser(
         prog="bovine-predict",
         description="Treinamento, avaliação agrupada e inferência de comportamento bovino.",

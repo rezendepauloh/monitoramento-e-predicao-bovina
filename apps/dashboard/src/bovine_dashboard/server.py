@@ -12,8 +12,11 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 
-def _default_repo_root() -> Path:
-    return Path(__file__).resolve().parents[4]
+def _default_data_dir() -> Path:
+    parents = Path(__file__).resolve().parents
+    if len(parents) > 4:
+        return parents[4] / "data"
+    return Path("/data")
 
 
 def _load_json_if_exists(path: Path) -> dict[str, Any] | None:
@@ -36,8 +39,7 @@ def _load_dataset(data_dir: Path, scenario: str = "original", methodology: str =
 
 
 def create_app(data_dir: Path | None = None, static_dir: Path | None = None) -> FastAPI:
-    repo_root = _default_repo_root()
-    resolved_data = data_dir or (repo_root / "data")
+    resolved_data = data_dir if data_dir is not None else _default_data_dir()
     resolved_static = static_dir or (Path(__file__).resolve().parents[2] / "static")
 
     app = FastAPI(

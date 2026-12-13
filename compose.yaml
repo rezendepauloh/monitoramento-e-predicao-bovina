@@ -1,0 +1,46 @@
+# Orquestração Docker do ecossistema Monitoramento e Predição Bovina
+# Uso direto:
+#   docker compose up -d                 -> Sobe Dashboard (8000) + Apis Coletor (8080)
+#   docker compose up -d dashboard       -> Sobe apenas o Dashboard
+#   docker compose up -d collector       -> Sobe apenas o Apis Coletor (PWA)
+#   docker compose run --rm preprocessing run --data-dir /data
+#   docker compose run --rm prediction benchmark --data-dir /data
+
+services:
+  dashboard:
+    build:
+      context: ./apps/dashboard
+      dockerfile: Dockerfile
+    container_name: bovino-dashboard
+    ports:
+      - "${DASHBOARD_PORT:-8000}:8000"
+    volumes:
+      - ./data:/data:ro
+    restart: unless-stopped
+
+  collector:
+    build:
+      context: ./apps/collector
+      dockerfile: Dockerfile
+    container_name: bovino-collector
+    ports:
+      - "${COLLECTOR_PORT:-8080}:80"
+    restart: unless-stopped
+
+  preprocessing:
+    profiles: ["pipeline"]
+    build:
+      context: ./pipelines/preprocessing
+      dockerfile: Dockerfile
+    container_name: bovino-preprocessing
+    volumes:
+      - ./data:/data
+
+  prediction:
+    profiles: ["pipeline"]
+    build:
+      context: ./pipelines/prediction
+      dockerfile: Dockerfile
+    container_name: bovino-prediction
+    volumes:
+      - ./data:/data

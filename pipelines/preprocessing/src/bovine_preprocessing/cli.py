@@ -11,9 +11,9 @@ import polars as pl
 from .scenarios import SCENARIOS, process_all_experiments
 
 
-def _default_repo_root() -> Path:
-    # pipelines/preprocessing/src/bovine_preprocessing/cli.py -> repo root
-    return Path(__file__).resolve().parents[4]
+def _default_data_dir() -> Path:
+    parents = Path(__file__).resolve().parents
+    return (parents[4] / "data") if len(parents) > 4 else Path("/data")
 
 
 def cmd_run(args: argparse.Namespace) -> None:
@@ -64,7 +64,7 @@ def cmd_inspect(args: argparse.Namespace) -> None:
 
 
 def main() -> None:
-    default_data = _default_repo_root() / "data"
+    default_data = _default_data_dir()
     parser = argparse.ArgumentParser(
         prog="bovine-preprocess",
         description="Pré-processamento vetorizado (Polars) dos sensores bovinos Embrapa/UFMS.",
