@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "bovine-dashboard"
-version = "1.2.1"
+version = "1.3.0"
 description = "Dashboard web interativo (FastAPI + Polars) para visualização de experimentos, trajetórias GPS, sensores IMU e resultados de ML bovino."
 requires-python = ">=3.11"
 dependencies = [

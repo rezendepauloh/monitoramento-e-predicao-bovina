@@ -122,6 +122,16 @@
             Metodologia
             <select id="filterMethod"><option value="">Todas</option></select>
           </label>
+          <label>
+            Itens por página
+            <select id="benchmarkPageSize">
+              <option value="10" selected>10</option>
+              <option value="25">25</option>
+              <option value="50">50</option>
+              <option value="100">100</option>
+              <option value="all">Todos</option>
+            </select>
+          </label>
         </div>
       </div>
 
@@ -142,6 +152,7 @@
           <tbody id="benchmarkBody"></tbody>
         </table>
       </div>
+      <div class="pagination-bar" id="benchmarkPagination" aria-label="Paginação do benchmark"></div>
     </section>
 
     <!-- Explorador de Experimentos: Resumo Estatístico + Mapa GPS + Séries IMU -->
@@ -189,6 +200,18 @@
           <h2>Cobertura dos 21 Experimentos da Embrapa (36 Colares Alinhados)</h2>
           <p class="hint">Resumo de ingestão e alinhamento temporal (`join_asof`) de cada arquivo bruto em `data/raw/exp_*`.</p>
         </div>
+        <div class="filters">
+          <label>
+            Itens por página
+            <select id="coveragePageSize">
+              <option value="10" selected>10</option>
+              <option value="25">25</option>
+              <option value="50">50</option>
+              <option value="100">100</option>
+              <option value="all">Todos</option>
+            </select>
+          </label>
+        </div>
       </div>
       <div class="table-wrap coverage-wrap">
         <table class="data-table compact">
@@ -205,6 +228,7 @@
           <tbody id="coverageBody"></tbody>
         </table>
       </div>
+      <div class="pagination-bar" id="coveragePagination" aria-label="Paginação da cobertura"></div>
     </section>
   </div>
 

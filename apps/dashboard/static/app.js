@@ -391,9 +391,116 @@ async function loadOverview() {
   renderBars(document.getElementById('featureBars'), featItems, (v) => v.toFixed(4));
 
   // Feature #5: Tabela de cobertura dos 21 experimentos
+  cachedAlignments = data.preprocessing.alignments || [];
+  paginationState.coverage.page = 1;
+  renderCoverageTable();
+}
+
+let cachedAlignments = [];
+const paginationState = {
+  benchmark: { page: 1, pageSize: 10 },
+  coverage: { page: 1, pageSize: 10 }
+};
+
+function getPageSlice(items, state) {
+  const total = items.length;
+  if (state.pageSize === 'all') {
+    return {
+      pageItems: items,
+      total,
+      page: 1,
+      totalPages: 1,
+      start: total ? 1 : 0,
+      end: total
+    };
+  }
+  const size = Math.max(1, Number(state.pageSize) || 10);
+  const totalPages = Math.max(1, Math.ceil(total / size));
+  const page = Math.min(Math.max(1, state.page), totalPages);
+  state.page = page;
+  const startIdx = (page - 1) * size;
+  const endIdx = Math.min(startIdx + size, total);
+  return {
+    pageItems: items.slice(startIdx, endIdx),
+    total,
+    page,
+    totalPages,
+    start: total ? startIdx + 1 : 0,
+    end: endIdx
+  };
+}
+
+function getVisiblePages(current, totalPages) {
+  if (totalPages <= 7) {
+    return Array.from({ length: totalPages }, (_, i) => i + 1);
+  }
+  const pages = [1];
+  const left = Math.max(2, current - 1);
+  const right = Math.min(totalPages - 1, current + 1);
+  if (left > 2) pages.push('...');
+  for (let p = left; p <= right; p += 1) pages.push(p);
+  if (right < totalPages - 1) pages.push('...');
+  pages.push(totalPages);
+  return pages;
+}
+
+function renderPaginationBar(container, meta, onPageChange) {
+  container.textContent = '';
+
+  const info = document.createElement('span');
+  info.className = 'pagination-info';
+  info.textContent = meta.total === 0
+    ? 'Nenhum registro encontrado'
+    : `Exibindo ${fmtInt(meta.start)}–${fmtInt(meta.end)} de ${fmtInt(meta.total)} registro(s)`;
+  container.append(info);
+
+  if (meta.totalPages <= 1) return;
+
+  const controls = document.createElement('div');
+  controls.className = 'pagination-controls';
+
+  const prevBtn = document.createElement('button');
+  prevBtn.type = 'button';
+  prevBtn.className = 'page-btn';
+  prevBtn.textContent = '‹ Anterior';
+  prevBtn.disabled = meta.page <= 1;
+  prevBtn.addEventListener('click', () => onPageChange(meta.page - 1));
+  controls.append(prevBtn);
+
+  for (const item of getVisiblePages(meta.page, meta.totalPages)) {
+    if (item === '...') {
+      const span = document.createElement('span');
+      span.className = 'page-ellipsis';
+      span.textContent = '…';
+      controls.append(span);
+    } else {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `page-btn${item === meta.page ? ' active' : ''}`;
+      btn.textContent = String(item);
+      if (item === meta.page) btn.setAttribute('aria-current', 'page');
+      btn.addEventListener('click', () => onPageChange(item));
+      controls.append(btn);
+    }
+  }
+
+  const nextBtn = document.createElement('button');
+  nextBtn.type = 'button';
+  nextBtn.className = 'page-btn';
+  nextBtn.textContent = 'Próxima ›';
+  nextBtn.disabled = meta.page >= meta.totalPages;
+  nextBtn.addEventListener('click', () => onPageChange(meta.page + 1));
+  controls.append(nextBtn);
+
+  container.append(controls);
+}
+
+function renderCoverageTable() {
   const covBody = document.getElementById('coverageBody');
   covBody.textContent = '';
-  for (const a of data.preprocessing.alignments || []) {
+  const meta = getPageSlice(cachedAlignments, paginationState.coverage);
+
+  for (const a of meta.pageItems) {
     const tr = document.createElement('tr');
     tr.innerHTML = `
       <td><strong>${a.experiment_id}</strong></td>
@@ -405,37 +512,24 @@ async function loadOverview() {
     `;
     covBody.append(tr);
   }
+
+  renderPaginationBar(
+    document.getElementById('coveragePagination'),
+    meta,
+    (nextPage) => {
+      paginationState.coverage.page = nextPage;
+      renderCoverageTable();
+    }
+  );
 }
 
-async function loadBenchmark() {
-  const scen = document.getElementById('filterScenario').value;
-  const meth = document.getElementById('filterMethod').value;
-  const params = new URLSearchParams();
-  if (scen) params.set('scenario', scen);
-  if (meth) params.set('methodology', meth);
-
-  const res = await fetch(`/api/benchmark?${params}`);
-  const data = await res.json();
-  cachedBenchmark = data;
-
-  const fScen = document.getElementById('filterScenario');
-  if (fScen.options.length === 1) {
-    for (const s of data.scenarios) fScen.add(new Option(s, s));
-  }
-  const fMeth = document.getElementById('filterMethod');
-  if (fMeth.options.length === 1) {
-    for (const m of data.methodologies) fMeth.add(new Option(m, m));
-  }
-
-  renderScenarioMatrix();
-
-  document.getElementById('benchmarkSubtitle').textContent =
-    `Exibindo ${data.runs.length} modelo(s). Clique em "Raio-X" para abrir o painel dedicado daquele modelo.`;
-
+function renderBenchmarkTable() {
+  const runs = cachedBenchmark?.runs || [];
   const tbody = document.getElementById('benchmarkBody');
   tbody.textContent = '';
+  const meta = getPageSlice(runs, paginationState.benchmark);
 
-  for (const run of data.runs) {
+  for (const run of meta.pageItems) {
     const tr = document.createElement('tr');
     tr.innerHTML = `
       <td>${run.scenario}</td>
@@ -454,6 +548,44 @@ async function loadBenchmark() {
     tr.addEventListener('click', () => openModelModal(run));
     tbody.append(tr);
   }
+
+  renderPaginationBar(
+    document.getElementById('benchmarkPagination'),
+    meta,
+    (nextPage) => {
+      paginationState.benchmark.page = nextPage;
+      renderBenchmarkTable();
+    }
+  );
+}
+
+async function loadBenchmark() {
+  const scen = document.getElementById('filterScenario').value;
+  const meth = document.getElementById('filterMethod').value;
+  const params = new URLSearchParams();
+  if (scen) params.set('scenario', scen);
+  if (meth) params.set('methodology', meth);
+
+  const res = await fetch(`/api/benchmark?${params}`);
+  const data = await res.json();
+  cachedBenchmark = data;
+  paginationState.benchmark.page = 1;
+
+  const fScen = document.getElementById('filterScenario');
+  if (fScen.options.length === 1) {
+    for (const s of data.scenarios) fScen.add(new Option(s, s));
+  }
+  const fMeth = document.getElementById('filterMethod');
+  if (fMeth.options.length === 1) {
+    for (const m of data.methodologies) fMeth.add(new Option(m, m));
+  }
+
+  renderScenarioMatrix();
+
+  document.getElementById('benchmarkSubtitle').textContent =
+    `Exibindo ${data.runs.length} modelo(s). Clique em "Raio-X" para abrir o painel dedicado daquele modelo.`;
+
+  renderBenchmarkTable();
 }
 
 async function loadGroups() {
@@ -514,6 +646,16 @@ function installClosedByFallback() {
 
 document.getElementById('filterScenario').addEventListener('change', loadBenchmark);
 document.getElementById('filterMethod').addEventListener('change', loadBenchmark);
+document.getElementById('benchmarkPageSize').addEventListener('change', (e) => {
+  paginationState.benchmark.pageSize = e.target.value;
+  paginationState.benchmark.page = 1;
+  renderBenchmarkTable();
+});
+document.getElementById('coveragePageSize').addEventListener('change', (e) => {
+  paginationState.coverage.pageSize = e.target.value;
+  paginationState.coverage.page = 1;
+  renderCoverageTable();
+});
 document.getElementById('heatmapMetric').addEventListener('change', renderScenarioMatrix);
 document.getElementById('groupSelect').addEventListener('change', (e) => loadSeries(e.target.value));
 document.getElementById('closeModelModalBtn').addEventListener('click', () => {
