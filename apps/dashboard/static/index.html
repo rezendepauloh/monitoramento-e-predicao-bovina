@@ -6,6 +6,8 @@
   <meta name="color-scheme" content="light dark">
   <title>Monitoramento e Predição Bovina — Dashboard</title>
   <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
@@ -183,8 +185,8 @@
 
       <div class="two-col">
         <div>
-          <h3 class="canvas-title">Trajetória GPS no Pasto (Latitude × Longitude)</h3>
-          <canvas id="gpsCanvas" width="560" height="360"></canvas>
+          <h3 class="canvas-title">Trajetória GPS no Pasto (OpenStreetMap)</h3>
+          <div id="gpsMap" class="gps-map" role="region" aria-label="Mapa OpenStreetMap da trajetória GPS"></div>
         </div>
         <div>
           <h3 class="canvas-title">Sinais IMU ao Longo do Tempo (`acc_mag` e `odba`)</h3>

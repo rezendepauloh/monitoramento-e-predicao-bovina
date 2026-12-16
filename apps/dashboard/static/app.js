@@ -232,57 +232,107 @@ function renderScenarioMatrix() {
   wrap.append(table);
 }
 
-/* ---------- Gráficos Canvas: GPS + IMU ---------- */
-function drawGpsTrajectory(points) {
-  const canvas = document.getElementById('gpsCanvas');
-  const ctx = canvas.getContext('2d');
-  const w = canvas.width;
-  const h = canvas.height;
-  ctx.clearRect(0, 0, w, h);
+/* ---------- Mapa OpenStreetMap (Leaflet) + Gráficos Canvas IMU ---------- */
+let gpsLeafletMap = null;
+let gpsTrajectoryLayer = null;
 
-  const valid = points.filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lon));
+const BEHAVIOR_ICONS = {
+  Pastejando: '🌿',
+  Ruminando: '🐄',
+  Ócio: '💤',
+  Andando: '🚶',
+  Bebendo: '💧'
+};
+
+function ensureGpsMap(container) {
+  if (gpsLeafletMap) return gpsLeafletMap;
+  const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; OpenStreetMap'
+  });
+  const satLayer = L.tileLayer(
+    'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    { maxZoom: 19, attribution: '&copy; Esri World Imagery' }
+  );
+  gpsLeafletMap = L.map(container, {
+    center: [-20.44, -54.72],
+    zoom: 15,
+    layers: [osmLayer]
+  });
+  L.control.layers({ OpenStreetMap: osmLayer, Satélite: satLayer }, null, { position: 'topright' }).addTo(gpsLeafletMap);
+  gpsTrajectoryLayer = L.layerGroup().addTo(gpsLeafletMap);
+  return gpsLeafletMap;
+}
+
+function drawGpsTrajectory(points) {
+  const container = document.getElementById('gpsMap');
+  if (!container) return;
+
+  const valid = points.filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lon) && (p.lat !== 0 || p.lon !== 0));
   if (valid.length < 2) {
-    ctx.fillStyle = '#94a3b8';
-    ctx.font = '14px system-ui';
-    ctx.fillText('Sem coordenadas GPS válidas neste grupo.', 20, 40);
+    if (gpsTrajectoryLayer) gpsTrajectoryLayer.clearLayers();
+    if (!gpsLeafletMap) {
+      container.innerHTML = '<div class="gps-map-empty">Sem coordenadas GPS válidas neste grupo.</div>';
+    }
     return;
   }
 
-  let minLat = Infinity, maxLat = -Infinity, minLon = Infinity, maxLon = -Infinity;
-  for (const p of valid) {
-    if (p.lat < minLat) minLat = p.lat;
-    if (p.lat > maxLat) maxLat = p.lat;
-    if (p.lon < minLon) minLon = p.lon;
-    if (p.lon > maxLon) maxLon = p.lon;
+  if (typeof window.L === 'undefined') {
+    container.innerHTML = '<div class="gps-map-empty">Mapa OpenStreetMap indisponível offline (Leaflet não carregado).</div>';
+    return;
   }
-  const pad = 28;
-  const spanLat = Math.max(maxLat - minLat, 1e-5);
-  const spanLon = Math.max(maxLon - minLon, 1e-5);
-  const toX = (lon) => pad + ((lon - minLon) / spanLon) * (w - pad * 2);
-  const toY = (lat) => h - pad - ((lat - minLat) / spanLat) * (h - pad * 2);
 
-  ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
-  ctx.lineWidth = 1.2;
-  ctx.beginPath();
+  const map = ensureGpsMap(container);
+  gpsTrajectoryLayer.clearLayers();
+
+  const latLngs = valid.map((p) => [p.lat, p.lon]);
+  L.polyline(latLngs, {
+    color: '#0ea5e9',
+    weight: 3,
+    opacity: 0.85
+  }).addTo(gpsTrajectoryLayer);
+
+  const step = Math.max(1, Math.floor(valid.length / 80));
   valid.forEach((p, idx) => {
-    const x = toX(p.lon);
-    const y = toY(p.lat);
-    if (idx === 0) ctx.moveTo(x, y);
-    else ctx.lineTo(x, y);
+    const isEndpoint = idx === 0 || idx === valid.length - 1;
+    if (!isEndpoint && idx % step !== 0) return;
+
+    const color = BEHAVIOR_COLORS[p.behavior] || '#22c55e';
+    const emoji = BEHAVIOR_ICONS[p.behavior] || '📍';
+    const timeLabel = p.timestamp ? new Date(p.timestamp).toLocaleTimeString('pt-BR') : `#${idx + 1}`;
+    const spdLabel = Number.isFinite(p.speed_ms) ? `${Number(p.speed_ms).toFixed(2)} m/s` : '—';
+    const popupHtml = `
+      <strong>${emoji} ${p.behavior || 'Sem rótulo'}</strong><br>
+      Horário: ${timeLabel}<br>
+      Velocidade: ${spdLabel}<br>
+      Coord: ${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}
+    `;
+
+    if (isEndpoint) {
+      const tag = idx === 0 ? 'I' : 'F';
+      const bg = idx === 0 ? '#16a34a' : '#dc2626';
+      const icon = L.divIcon({
+        className: '',
+        html: `<div class="endpoint-pin" style="width:24px;height:24px;background:${bg};">${tag}</div>`,
+        iconSize: [24, 24],
+        iconAnchor: [12, 12]
+      });
+      L.marker([p.lat, p.lon], { icon })
+        .bindPopup(`<strong>${idx === 0 ? 'Início do trajeto' : 'Fim do trajeto'}</strong><br>${popupHtml}`)
+        .addTo(gpsTrajectoryLayer);
+    } else {
+      const icon = L.divIcon({
+        className: '',
+        html: `<div class="behavior-pin" style="width:22px;height:22px;background:${color};">${emoji}</div>`,
+        iconSize: [22, 22],
+        iconAnchor: [11, 11]
+      });
+      L.marker([p.lat, p.lon], { icon }).bindPopup(popupHtml).addTo(gpsTrajectoryLayer);
+    }
   });
-  ctx.stroke();
 
-  for (const p of valid) {
-    ctx.fillStyle = BEHAVIOR_COLORS[p.behavior] || '#22c55e';
-    ctx.beginPath();
-    ctx.arc(toX(p.lon), toY(p.lat), 3, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  ctx.fillStyle = '#94a3b8';
-  ctx.font = '11px monospace';
-  ctx.fillText(`Lat: ${minLat.toFixed(5)} .. ${maxLat.toFixed(5)}`, 10, 16);
-  ctx.fillText(`Lon: ${minLon.toFixed(5)} .. ${maxLon.toFixed(5)}`, 10, h - 8);
+  map.fitBounds(L.latLngBounds(latLngs), { padding: [24, 24], maxZoom: 18 });
+  setTimeout(() => map.invalidateSize(), 50);
 }
 
 function drawImuSeries(points) {
