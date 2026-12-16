@@ -248,6 +248,9 @@ const BEHAVIOR_ICONS = {
   'Ruminando (Em pé)': '🌾'
 };
 
+let gpsHeatmapLayer = null;
+let gpsReplayMarker = null;
+
 function ensureGpsMap(container) {
   if (gpsLeafletMap) return gpsLeafletMap;
   const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -258,13 +261,18 @@ function ensureGpsMap(container) {
     'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
     { maxZoom: 19, attribution: '&copy; Esri World Imagery' }
   );
+  gpsTrajectoryLayer = L.layerGroup();
+  gpsHeatmapLayer = L.layerGroup();
   gpsLeafletMap = L.map(container, {
     center: [-20.44, -54.72],
     zoom: 15,
-    layers: [osmLayer]
+    layers: [osmLayer, gpsTrajectoryLayer]
   });
-  L.control.layers({ OpenStreetMap: osmLayer, Satélite: satLayer }, null, { position: 'topright' }).addTo(gpsLeafletMap);
-  gpsTrajectoryLayer = L.layerGroup().addTo(gpsLeafletMap);
+  L.control.layers(
+    { OpenStreetMap: osmLayer, Satélite: satLayer },
+    { 'Trajetória & Ícones': gpsTrajectoryLayer, 'Heatmap de Permanência': gpsHeatmapLayer },
+    { position: 'topright' }
+  ).addTo(gpsLeafletMap);
   return gpsLeafletMap;
 }
 
@@ -288,8 +296,23 @@ function drawGpsTrajectory(points) {
 
   const map = ensureGpsMap(container);
   gpsTrajectoryLayer.clearLayers();
+  if (gpsHeatmapLayer) gpsHeatmapLayer.clearLayers();
+  gpsReplayMarker = null;
 
   const latLngs = valid.map((p) => [p.lat, p.lon]);
+  if (gpsHeatmapLayer) {
+    const heatStep = Math.max(1, Math.floor(valid.length / 180));
+    for (let i = 0; i < valid.length; i += heatStep) {
+      const p = valid[i];
+      L.circleMarker([p.lat, p.lon], {
+        radius: 14,
+        stroke: false,
+        fillColor: '#f97316',
+        fillOpacity: 0.16,
+        interactive: false
+      }).addTo(gpsHeatmapLayer);
+    }
+  }
   L.polyline(latLngs, {
     color: '#0ea5e9',
     weight: 3,
@@ -339,7 +362,7 @@ function drawGpsTrajectory(points) {
   setTimeout(() => map.invalidateSize(), 50);
 }
 
-function drawImuSeries(points) {
+function drawImuSeries(points, highlightIdx = -1) {
   const canvas = document.getElementById('imuCanvas');
   const ctx = canvas.getContext('2d');
   const w = canvas.width;
@@ -352,6 +375,20 @@ function drawImuSeries(points) {
     ctx.font = '14px system-ui';
     ctx.fillText('Sem sinais de IMU neste grupo (experimento somente GPS).', 20, 40);
     return;
+  }
+
+  if (highlightIdx >= 0 && highlightIdx < points.length) {
+    const ratio = points.length > 1 ? highlightIdx / (points.length - 1) : 0;
+    const x = 14 + ratio * (w - 28);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(250, 204, 21, 0.85)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    ctx.moveTo(x, 18);
+    ctx.lineTo(x, h - 18);
+    ctx.stroke();
+    ctx.restore();
   }
 
   const pad = 28;
@@ -549,10 +586,68 @@ function renderPaginationBar(container, meta, onPageChange) {
   container.append(controls);
 }
 
+const tableSortState = {
+  benchmark: { key: 'macro_f1', dir: 'desc' },
+  coverage: { key: 'experiment_id', dir: 'asc' }
+};
+const selectedCompareKeys = new Set();
+
+function runCompareKey(run) {
+  return `${run.scenario}::${run.methodology}::${run.model}`;
+}
+
+function updateCompareButton() {
+  const btn = document.getElementById('compareModelsBtn');
+  if (!btn) return;
+  const count = selectedCompareKeys.size;
+  btn.textContent = `Comparar (${count}/2)`;
+  btn.disabled = count !== 2;
+}
+
+function filterAndSortItems(items, query, sortState, searchFields) {
+  const q = (query || '').trim().toLowerCase();
+  let filtered = items;
+  if (q) {
+    filtered = items.filter((item) =>
+      searchFields.some((f) => String(item[f] ?? '').toLowerCase().includes(q))
+    );
+  }
+  const { key, dir } = sortState;
+  const mult = dir === 'asc' ? 1 : -1;
+  return [...filtered].sort((a, b) => {
+    const va = a[key];
+    const vb = b[key];
+    const na = Number(va);
+    const nb = Number(vb);
+    if (Number.isFinite(na) && Number.isFinite(nb) && va !== '' && vb !== '') {
+      return (na - nb) * mult;
+    }
+    return String(va ?? '').localeCompare(String(vb ?? ''), 'pt-BR', { numeric: true }) * mult;
+  });
+}
+
+function updateSortHeaders(tableName) {
+  const state = tableSortState[tableName];
+  for (const th of document.querySelectorAll(`th.sortable[data-table="${tableName}"]`)) {
+    th.classList.remove('sort-asc', 'sort-desc');
+    if (th.dataset.sort === state.key) {
+      th.classList.add(state.dir === 'asc' ? 'sort-asc' : 'sort-desc');
+    }
+  }
+}
+
 function renderCoverageTable() {
   const covBody = document.getElementById('coverageBody');
   covBody.textContent = '';
-  const meta = getPageSlice(cachedAlignments, paginationState.coverage);
+  const query = document.getElementById('coverageSearch')?.value || '';
+  const processed = filterAndSortItems(
+    cachedAlignments,
+    query,
+    tableSortState.coverage,
+    ['experiment_id', 'collar_id', 'time_mode']
+  );
+  updateSortHeaders('coverage');
+  const meta = getPageSlice(processed, paginationState.coverage);
 
   for (const a of meta.pageItems) {
     const tr = document.createElement('tr');
@@ -581,11 +676,22 @@ function renderBenchmarkTable() {
   const runs = cachedBenchmark?.runs || [];
   const tbody = document.getElementById('benchmarkBody');
   tbody.textContent = '';
-  const meta = getPageSlice(runs, paginationState.benchmark);
+  const query = document.getElementById('benchmarkSearch')?.value || '';
+  const processed = filterAndSortItems(
+    runs,
+    query,
+    tableSortState.benchmark,
+    ['scenario', 'methodology', 'model']
+  );
+  updateSortHeaders('benchmark');
+  const meta = getPageSlice(processed, paginationState.benchmark);
 
   for (const run of meta.pageItems) {
+    const key = runCompareKey(run);
+    const checked = selectedCompareKeys.has(key);
     const tr = document.createElement('tr');
     tr.innerHTML = `
+      <td><input type="checkbox" class="compare-check" aria-label="Selecionar ${run.model}" ${checked ? 'checked' : ''}></td>
       <td>${run.scenario}</td>
       <td>${run.methodology}</td>
       <td><strong>${run.model}</strong></td>
@@ -595,6 +701,20 @@ function renderBenchmarkTable() {
       <td class="mono">${run.elapsed_seconds}s</td>
       <td><button type="button" class="btn-inspect">Raio-X</button></td>
     `;
+    const chk = tr.querySelector('.compare-check');
+    chk.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (chk.checked) {
+        if (selectedCompareKeys.size >= 2) {
+          chk.checked = false;
+          return;
+        }
+        selectedCompareKeys.add(key);
+      } else {
+        selectedCompareKeys.delete(key);
+      }
+      updateCompareButton();
+    });
     tr.querySelector('.btn-inspect').addEventListener('click', (e) => {
       e.stopPropagation();
       openModelModal(run);
@@ -611,6 +731,55 @@ function renderBenchmarkTable() {
       renderBenchmarkTable();
     }
   );
+}
+
+function openCompareModal() {
+  const runs = (cachedBenchmark?.runs || []).filter((r) => selectedCompareKeys.has(runCompareKey(r)));
+  if (runs.length !== 2) return;
+  const [a, b] = runs;
+  document.getElementById('compareSubtitle').textContent =
+    `${a.model} (${a.scenario}/${a.methodology}) vs. ${b.model} (${b.scenario}/${b.methodology})`;
+
+  const body = document.getElementById('compareModalBody');
+  body.textContent = '';
+  const grid = document.createElement('div');
+  grid.className = 'compare-side-grid';
+
+  for (const r of [a, b]) {
+    const card = document.createElement('div');
+    card.className = 'compare-col-card';
+    card.innerHTML = `
+      <h3>${r.model}</h3>
+      <span class="hint">${r.scenario} · ${r.methodology}</span>
+      <div class="compare-metrics">
+        <div><strong>${fmtPct(r.accuracy)}</strong><span>Acurácia</span></div>
+        <div><strong>${fmtPct(r.balanced_accuracy)}</strong><span>Acc. Bal.</span></div>
+        <div><strong>${Number(r.macro_f1 || 0).toFixed(3)}</strong><span>Macro F1</span></div>
+      </div>
+      <div class="hint">Tempo 5-fold CV: <strong>${r.elapsed_seconds}s</strong> · Atributos: <strong>${(r.features || []).length}</strong></div>
+    `;
+    const perClass = r.per_class || {};
+    const entries = Object.entries(perClass);
+    if (entries.length) {
+      const tbl = document.createElement('table');
+      tbl.className = 'data-table compact';
+      tbl.innerHTML = '<thead><tr><th>Classe</th><th>F1</th><th>Recall</th></tr></thead>';
+      const tb = document.createElement('tbody');
+      for (const [cls, m] of entries) {
+        const row = document.createElement('tr');
+        row.innerHTML = `<td>${cls}</td><td class="mono">${Number(m.f1 || 0).toFixed(3)}</td><td class="mono">${fmtPct(m.recall)}</td>`;
+        tb.append(row);
+      }
+      tbl.append(tb);
+      card.append(tbl);
+    }
+    grid.append(card);
+  }
+  body.append(grid);
+
+  const modal = document.getElementById('compareModal');
+  if (typeof modal.showModal === 'function') modal.showModal();
+  else modal.setAttribute('open', '');
 }
 
 async function loadBenchmark() {
@@ -683,6 +852,7 @@ async function loadSeries(groupId) {
 
   drawGpsTrajectory(data.points);
   drawImuSeries(data.points);
+  initReplayForSeries(data.points);
 }
 
 /* ---------- Fallback light-dismiss para navegadores sem <dialog closedby> ---------- */
@@ -831,6 +1001,149 @@ document.getElementById('simPlayPauseBtn').addEventListener('click', (e) => {
 document.getElementById('simResetCamBtn').addEventListener('click', () => {
   if (cowSimulator) cowSimulator.resetCamera();
 });
+
+/* ---------- Player de Replay do Experimento ---------- */
+let cachedSeriesPoints = [];
+let replayIndex = 0;
+let replayTimer = null;
+
+function stopReplay() {
+  if (replayTimer) {
+    clearInterval(replayTimer);
+    replayTimer = null;
+  }
+  const btn = document.getElementById('replayPlayBtn');
+  if (btn) btn.textContent = '▶ Reproduzir';
+}
+
+function setReplayPoint(idx) {
+  if (!cachedSeriesPoints.length) return;
+  replayIndex = Math.max(0, Math.min(idx, cachedSeriesPoints.length - 1));
+  const pt = cachedSeriesPoints[replayIndex];
+  const slider = document.getElementById('replaySlider');
+  if (slider) slider.value = String(replayIndex);
+
+  const timeStr = pt.timestamp ? new Date(pt.timestamp).toLocaleTimeString('pt-BR') : '—';
+  const statusEl = document.getElementById('replayStatus');
+  if (statusEl) {
+    statusEl.textContent = `Ponto ${replayIndex + 1}/${cachedSeriesPoints.length} · ${timeStr} · ${pt.behavior || '—'}`;
+  }
+
+  drawImuSeries(cachedSeriesPoints, replayIndex);
+
+  if (gpsLeafletMap && gpsTrajectoryLayer && Number.isFinite(pt.lat) && Number.isFinite(pt.lon) && (pt.lat !== 0 || pt.lon !== 0)) {
+    const emoji = BEHAVIOR_ICONS[pt.behavior] || '📍';
+    const color = BEHAVIOR_COLORS[pt.behavior] || '#22c55e';
+    const icon = L.divIcon({
+      className: '',
+      html: `<div class="behavior-pin" style="width:28px;height:28px;background:${color};font-size:15px;border-width:3px;">${emoji}</div>`,
+      iconSize: [28, 28],
+      iconAnchor: [14, 14]
+    });
+    if (!gpsReplayMarker) {
+      gpsReplayMarker = L.marker([pt.lat, pt.lon], { icon, zIndexOffset: 1000 }).addTo(gpsTrajectoryLayer);
+    } else {
+      gpsReplayMarker.setLatLng([pt.lat, pt.lon]);
+      gpsReplayMarker.setIcon(icon);
+    }
+  }
+
+  if (cowSimulator && pt.behavior) {
+    cowSimulator.setBehavior(pt.behavior);
+    updateSimBehaviorMeta(pt.behavior);
+  }
+}
+
+function initReplayForSeries(points) {
+  stopReplay();
+  cachedSeriesPoints = points || [];
+  replayIndex = 0;
+  const slider = document.getElementById('replaySlider');
+  if (slider) {
+    slider.min = '0';
+    slider.max = String(Math.max(0, cachedSeriesPoints.length - 1));
+    slider.value = '0';
+  }
+  const statusEl = document.getElementById('replayStatus');
+  if (!cachedSeriesPoints.length) {
+    if (statusEl) statusEl.textContent = 'Ponto 0/0';
+    return;
+  }
+  setReplayPoint(0);
+}
+
+function toggleReplay() {
+  if (!cachedSeriesPoints.length) return;
+  if (replayTimer) {
+    stopReplay();
+    return;
+  }
+  if (replayIndex >= cachedSeriesPoints.length - 1) {
+    replayIndex = 0;
+  }
+  const btn = document.getElementById('replayPlayBtn');
+  if (btn) btn.textContent = '⏸ Pausar';
+  const speed = Number(document.getElementById('replaySpeed')?.value || 3);
+  const intervalMs = Math.max(40, Math.round(333 / speed));
+  replayTimer = setInterval(() => {
+    if (replayIndex >= cachedSeriesPoints.length - 1) {
+      stopReplay();
+      return;
+    }
+    setReplayPoint(replayIndex + 1);
+  }, intervalMs);
+}
+
+document.getElementById('replayPlayBtn').addEventListener('click', toggleReplay);
+document.getElementById('replaySlider').addEventListener('input', (e) => {
+  stopReplay();
+  setReplayPoint(Number(e.target.value));
+});
+document.getElementById('replaySpeed').addEventListener('change', () => {
+  if (replayTimer) {
+    stopReplay();
+    toggleReplay();
+  }
+});
+document.getElementById('replayOpen3dBtn').addEventListener('click', () => {
+  const pt = cachedSeriesPoints[replayIndex];
+  switchTopTab('about');
+  if (pt?.behavior) {
+    updateSimBehaviorMeta(pt.behavior);
+    if (cowSimulator) cowSimulator.setBehavior(pt.behavior);
+  }
+});
+
+document.getElementById('benchmarkSearch').addEventListener('input', () => {
+  paginationState.benchmark.page = 1;
+  renderBenchmarkTable();
+});
+document.getElementById('coverageSearch').addEventListener('input', () => {
+  paginationState.coverage.page = 1;
+  renderCoverageTable();
+});
+document.getElementById('compareModelsBtn').addEventListener('click', openCompareModal);
+document.getElementById('closeCompareModalBtn').addEventListener('click', () => {
+  document.getElementById('compareModal').close();
+});
+
+for (const th of document.querySelectorAll('th.sortable')) {
+  th.addEventListener('click', () => {
+    const tbl = th.dataset.table;
+    const key = th.dataset.sort;
+    const state = tableSortState[tbl];
+    if (!state) return;
+    if (state.key === key) {
+      state.dir = state.dir === 'asc' ? 'desc' : 'asc';
+    } else {
+      state.key = key;
+      state.dir = 'asc';
+    }
+    paginationState[tbl].page = 1;
+    if (tbl === 'benchmark') renderBenchmarkTable();
+    else renderCoverageTable();
+  });
+}
 
 installClosedByFallback();
 renderLegend();

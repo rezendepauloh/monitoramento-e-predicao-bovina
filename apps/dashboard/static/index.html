@@ -127,6 +127,10 @@
         </div>
         <div class="filters">
           <label>
+            Buscar
+            <input type="search" id="benchmarkSearch" placeholder="Modelo, cenário...">
+          </label>
+          <label>
             Cenário
             <select id="filterScenario"><option value="">Todos</option></select>
           </label>
@@ -144,6 +148,7 @@
               <option value="all">Todos</option>
             </select>
           </label>
+          <button type="button" class="btn-secondary" id="compareModelsBtn" disabled>Comparar (0/2)</button>
         </div>
       </div>
 
@@ -151,13 +156,14 @@
         <table class="data-table">
           <thead>
             <tr>
-              <th>Cenário</th>
-              <th>Metodologia</th>
-              <th>Algoritmo</th>
-              <th>Acurácia</th>
-              <th>Acc. Bal.</th>
-              <th>Macro F1</th>
-              <th>Tempo</th>
+              <th>Sel.</th>
+              <th class="sortable" data-table="benchmark" data-sort="scenario">Cenário</th>
+              <th class="sortable" data-table="benchmark" data-sort="methodology">Metodologia</th>
+              <th class="sortable" data-table="benchmark" data-sort="model">Algoritmo</th>
+              <th class="sortable" data-table="benchmark" data-sort="accuracy">Acurácia</th>
+              <th class="sortable" data-table="benchmark" data-sort="balanced_accuracy">Acc. Bal.</th>
+              <th class="sortable" data-table="benchmark" data-sort="macro_f1">Macro F1</th>
+              <th class="sortable" data-table="benchmark" data-sort="elapsed_seconds">Tempo</th>
               <th>Ação</th>
             </tr>
           </thead>
@@ -193,6 +199,18 @@
 
       <div class="legend" id="behaviorLegend"></div>
 
+      <div class="replay-bar" id="replayBar" aria-label="Player de replay do experimento">
+        <button type="button" class="btn-secondary" id="replayPlayBtn">▶ Reproduzir</button>
+        <input type="range" id="replaySlider" min="0" max="0" value="0" aria-label="Linha do tempo do replay">
+        <select id="replaySpeed" aria-label="Velocidade do replay">
+          <option value="1">1× (3 pts/s)</option>
+          <option value="3" selected>3× (9 pts/s)</option>
+          <option value="8">8× (24 pts/s)</option>
+        </select>
+        <span class="replay-status" id="replayStatus">Ponto 0/0</span>
+        <button type="button" class="btn-chip" id="replayOpen3dBtn" title="Abrir comportamento atual no Simulador 3D WebGL2">🐄 Ver no 3D</button>
+      </div>
+
       <div class="two-col">
         <div>
           <h3 class="canvas-title">Trajetória GPS no Pasto (OpenStreetMap)</h3>
@@ -214,6 +232,10 @@
         </div>
         <div class="filters">
           <label>
+            Buscar
+            <input type="search" id="coverageSearch" placeholder="exp_04, Colar04...">
+          </label>
+          <label>
             Itens por página
             <select id="coveragePageSize">
               <option value="10" selected>10</option>
@@ -229,12 +251,12 @@
         <table class="data-table compact">
           <thead>
             <tr>
-              <th>Experimento</th>
-              <th>Colar</th>
-              <th>Leituras Brutas</th>
-              <th>Anotações Apis</th>
-              <th>Linhas Alinhadas</th>
-              <th>Alinhamento Temporal</th>
+              <th class="sortable" data-table="coverage" data-sort="experiment_id">Experimento</th>
+              <th class="sortable" data-table="coverage" data-sort="collar_id">Colar</th>
+              <th class="sortable" data-table="coverage" data-sort="raw_sensor_rows">Leituras Brutas</th>
+              <th class="sortable" data-table="coverage" data-sort="apis_rows">Anotações Apis</th>
+              <th class="sortable" data-table="coverage" data-sort="aligned_rows">Linhas Alinhadas</th>
+              <th class="sortable" data-table="coverage" data-sort="time_mode">Alinhamento Temporal</th>
             </tr>
           </thead>
           <tbody id="coverageBody"></tbody>
@@ -400,6 +422,20 @@
         <div id="modalFeatureChips" class="feature-chips"></div>
       </div>
     </div>
+  </dialog>
+
+  <!-- Modal Comparador Lado a Lado de 2 Modelos -->
+  <dialog id="compareModal" closedby="any" aria-labelledby="compareTitle">
+    <div class="dialog-head">
+      <div>
+        <h1 id="compareTitle">Comparação Lado a Lado de Modelos</h1>
+        <p class="hint" id="compareSubtitle">Selecione 2 modelos no benchmark para comparar métricas e matrizes.</p>
+      </div>
+      <div class="dialog-head-actions">
+        <button type="button" class="btn-secondary" id="closeCompareModalBtn" aria-label="Fechar comparação">Fechar ✕</button>
+      </div>
+    </div>
+    <div class="dialog-body" id="compareModalBody"></div>
   </dialog>
 
   <script type="module" src="/static/app.js"></script>

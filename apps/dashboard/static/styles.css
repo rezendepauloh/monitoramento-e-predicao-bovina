@@ -945,11 +945,103 @@ dialog::backdrop {
   color: var(--muted);
 }
 
+.filters input[type="search"] {
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  font-size: 0.85rem;
+  min-width: 150px;
+}
+
+th.sortable {
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+
+th.sortable:hover {
+  color: var(--accent);
+}
+
+th.sortable::after {
+  content: ' ⇅';
+  font-size: 0.72rem;
+  opacity: 0.45;
+}
+
+th.sortable.sort-asc::after {
+  content: ' ▲';
+  opacity: 1;
+  color: var(--accent);
+}
+
+th.sortable.sort-desc::after {
+  content: ' ▼';
+  opacity: 1;
+  color: var(--accent);
+}
+
+.replay-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+}
+
+.replay-bar input[type="range"] {
+  flex: 1 1 180px;
+  min-width: 120px;
+}
+
+.replay-bar select {
+  padding: 5px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.82rem;
+}
+
+.replay-status {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.compare-side-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.compare-col-card {
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.compare-col-card h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
 @media (max-width: 960px) {
   .kpi-grid, .animal-stats-grid, .modal-kpi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .two-col, .compare-grid, .group-bar-grid, .sim-layout, .about-grid {
+  .two-col, .compare-grid, .group-bar-grid, .sim-layout, .about-grid, .compare-side-grid {
     grid-template-columns: 1fr;
   }
   #cowWebglCanvas {
