@@ -180,6 +180,28 @@ stream_interactive_logs() {
     wait "$LOG_PID" 2>/dev/null
 }
 
+ensure_dashboard_assets() {
+    local leaflet_dir="${SCRIPT_DIR}/apps/dashboard/static/vendor/leaflet"
+    local css_file="${leaflet_dir}/leaflet.css"
+    local js_file="${leaflet_dir}/leaflet.js"
+    if [ -s "$css_file" ] && [ -s "$js_file" ]; then
+        return 0
+    fi
+
+    echo -e "${C_YELLOW}Baixando assets locais do Leaflet (OpenStreetMap) para o Dashboard...${C_RESET}"
+    mkdir -p "$leaflet_dir"
+    local base_url="https://unpkg.com/leaflet@1.9.4/dist"
+    if command -v curl >/dev/null 2>&1; then
+        curl -fsSL "${base_url}/leaflet.css" -o "$css_file" || echo -e "${C_RED}Aviso: falha ao baixar leaflet.css${C_RESET}"
+        curl -fsSL "${base_url}/leaflet.js" -o "$js_file" || echo -e "${C_RED}Aviso: falha ao baixar leaflet.js${C_RESET}"
+    elif command -v wget >/dev/null 2>&1; then
+        wget -qO "$css_file" "${base_url}/leaflet.css" || echo -e "${C_RED}Aviso: falha ao baixar leaflet.css${C_RESET}"
+        wget -qO "$js_file" "${base_url}/leaflet.js" || echo -e "${C_RED}Aviso: falha ao baixar leaflet.js${C_RESET}"
+    else
+        echo -e "${C_RED}Aviso: curl/wget não encontrado para baixar o Leaflet localmente.${C_RESET}"
+    fi
+}
+
 start_services() {
     local force_build="$1"
     shift
@@ -187,6 +209,13 @@ start_services() {
 
     check_docker
     detect_ip
+
+    for svc in "${ACTIVE_SERVICES[@]}"; do
+        if [ "$svc" = "dashboard" ]; then
+            ensure_dashboard_assets
+            break
+        fi
+    done
 
     clear
     echo -e "${C_CYAN}${C_BOLD}================================================================${C_RESET}"

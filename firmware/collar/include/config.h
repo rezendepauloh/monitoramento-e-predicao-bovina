@@ -3,7 +3,7 @@
 
 #include <stdint.h>
 
-#define COLLAR_FW_VERSION "1.4.0"
+#define COLLAR_FW_VERSION "1.4.1"
 
 // -----------------------------------------------------------------------------
 // Identificacao do colar (sobrescreva via build_flags no platformio.ini)

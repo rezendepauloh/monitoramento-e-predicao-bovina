@@ -138,3 +138,6 @@ logs/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Assets de terceiros baixados sob demanda pelo 00-iniciar.sh
+apps/dashboard/static/vendor/
