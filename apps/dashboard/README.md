@@ -1,9 +1,11 @@
 # Dashboard de Monitoramento e Predição (`apps/dashboard`)
 
-Aplicação web interativa (**FastAPI + Polars + HTML/CSS/JS + Leaflet.js + Canvas nativo**) para explorar os experimentos reais da Embrapa Gado de Corte, trajetórias GPS no pasto (**OpenStreetMap / Satélite**), sinais de sensores IMU e resultados dos modelos de Aprendizado de Máquina — com assets do Leaflet baixados localmente pelo `00-iniciar.sh` (sem dependência de CDNs externas em execução).
+Aplicação web interativa (**FastAPI + Polars + HTML/CSS/JS + Leaflet.js + WebGL2 + Canvas nativo**) para explorar os experimentos reais da Embrapa Gado de Corte, trajetórias GPS no pasto (**OpenStreetMap / Satélite**), sinais de sensores IMU, resultados dos modelos de Aprendizado de Máquina e simulador 3D WebGL2 dos comportamentos bovinos — com assets do Leaflet baixados localmente pelo `00-iniciar.sh` (sem dependência de CDNs externas em execução).
 
 ## Funcionalidades
 
+- **Navegação por Abas no Topo:** alternância entre **Dashboard & Métricas** e **Sobre o Projeto & Simulador 3D (WebGL2)**.
+- **Simulador 3D WebGL2 (Raça Nelore):** modelo procedural articulado em GLSL ES 3.00 no pasto com cocho de água e colar IMU, animando os **7 comportamentos reais do dataset** (`Andando`, `Comendo/Procurando`, `Bebendo água`, `Deitado (parado)`, `Ruminando (Deitado)`, `Em pé (parado)` e `Ruminando (Em pé)`) com câmera orbital e telemetria IMU/GPS sincronizada.
 - **KPIs & Comparativo Dissertação (2019) vs. Pipeline Atual:** total de registros alinhados, grupos (`exp_XX_ColarYY`), melhor acurácia, Macro F1 e ganho direto sobre a média de 48% (17,3 dias) publicada em 2019.
 - **Mapa Comparativo Cenários × Metodologias:** heatmap interativo (alternável entre Acurácia, Macro F1 e Acurácia Balanceada) que filtra a tabela ao clicar em qualquer célula.
 - **Tabelas Paginadas (Benchmark e Cobertura):** seletor de itens por página (`10`, `25`, `50`, `100`, `Todos`) no topo e barra de navegação paginada no rodapé.

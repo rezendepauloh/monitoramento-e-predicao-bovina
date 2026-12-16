@@ -1,3 +1,5 @@
+import { BEHAVIOR_PROFILES, createCowWebglSimulator } from '/static/webgl_cow.js';
+
 const BEHAVIOR_COLORS = {
   'Andando': '#3b82f6',
   'Comendo/Procurando': '#22c55e',
@@ -237,11 +239,13 @@ let gpsLeafletMap = null;
 let gpsTrajectoryLayer = null;
 
 const BEHAVIOR_ICONS = {
-  Pastejando: '🌿',
-  Ruminando: '🐄',
-  Ócio: '💤',
-  Andando: '🚶',
-  Bebendo: '💧'
+  'Andando': '🚶',
+  'Comendo/Procurando': '🌿',
+  'Bebendo água': '💧',
+  'Deitado (parado)': '💤',
+  'Ruminando (Deitado)': '🐄',
+  'Em pé (parado)': '🧍',
+  'Ruminando (Em pé)': '🌾'
 };
 
 function ensureGpsMap(container) {
@@ -727,6 +731,105 @@ document.getElementById('downloadModelJsonBtn').addEventListener('click', () => 
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+
+/* ---------- Navegação por Abas + Simulador WebGL2 ---------- */
+let cowSimulator = null;
+let cowSimulatorAttempted = false;
+
+function updateSimBehaviorMeta(behavior) {
+  const profile = BEHAVIOR_PROFILES[behavior];
+  if (!profile) return;
+  const color = BEHAVIOR_COLORS[behavior] || '#22c55e';
+  document.getElementById('simActiveBadge').textContent = behavior;
+  document.getElementById('simBehaviorTitle').textContent = behavior;
+  document.getElementById('simBehaviorDesc').textContent = profile.desc;
+  document.getElementById('simValOdba').textContent = profile.odbaLabel;
+  document.getElementById('simValPitch').textContent = profile.pitchLabel;
+  document.getElementById('simValGyro').textContent = profile.gyroLabel;
+  document.getElementById('simValSpeed').textContent = profile.speedLabel;
+
+  for (const id of ['simMeterOdba', 'simMeterPitch', 'simMeterGyro', 'simMeterSpeed']) {
+    document.getElementById(id).style.background = color;
+  }
+  for (const btn of document.querySelectorAll('#simBehaviorButtons .sim-pill')) {
+    btn.classList.toggle('active', btn.dataset.behavior === behavior);
+  }
+}
+
+function updateSimTelemetryMeters(_behavior, pose) {
+  const clampPct = (v) => `${Math.max(3, Math.min(100, Math.round(v * 100)))}%`;
+  document.getElementById('simMeterOdba').style.width = clampPct(pose.odbaNorm);
+  document.getElementById('simMeterPitch').style.width = clampPct(pose.pitchNorm);
+  document.getElementById('simMeterGyro').style.width = clampPct(pose.gyroNorm);
+  document.getElementById('simMeterSpeed').style.width = clampPct(pose.speedNorm);
+}
+
+function ensureCowSimulator() {
+  if (cowSimulatorAttempted) return cowSimulator;
+  cowSimulatorAttempted = true;
+
+  const canvas = document.getElementById('cowWebglCanvas');
+  const fallback = document.getElementById('simWebglFallback');
+  try {
+    cowSimulator = createCowWebglSimulator(canvas, { onTelemetry: updateSimTelemetryMeters });
+  } catch (err) {
+    console.warn('WebGL2 init failed:', err);
+    cowSimulator = null;
+  }
+
+  if (!cowSimulator) {
+    fallback.hidden = false;
+  } else {
+    fallback.hidden = true;
+  }
+  updateSimBehaviorMeta('Andando');
+  return cowSimulator;
+}
+
+function switchTopTab(tabName) {
+  const isAbout = tabName === 'about';
+  const btnDash = document.getElementById('tabBtnDashboard');
+  const btnAbout = document.getElementById('tabBtnAbout');
+  const panelDash = document.getElementById('panelDashboard');
+  const panelAbout = document.getElementById('panelAbout');
+
+  btnDash.classList.toggle('active', !isAbout);
+  btnDash.setAttribute('aria-selected', String(!isAbout));
+  btnAbout.classList.toggle('active', isAbout);
+  btnAbout.setAttribute('aria-selected', String(isAbout));
+
+  panelDash.hidden = isAbout;
+  panelAbout.hidden = !isAbout;
+
+  if (isAbout) {
+    const sim = ensureCowSimulator();
+    if (sim) sim.setActive(true);
+  } else {
+    if (cowSimulator) cowSimulator.setActive(false);
+    if (gpsLeafletMap) setTimeout(() => gpsLeafletMap.invalidateSize(), 60);
+  }
+}
+
+document.getElementById('tabBtnDashboard').addEventListener('click', () => switchTopTab('dashboard'));
+document.getElementById('tabBtnAbout').addEventListener('click', () => switchTopTab('about'));
+
+document.getElementById('simBehaviorButtons').addEventListener('click', (e) => {
+  const btn = e.target.closest('.sim-pill');
+  if (!btn) return;
+  const behavior = btn.dataset.behavior;
+  updateSimBehaviorMeta(behavior);
+  if (cowSimulator) cowSimulator.setBehavior(behavior);
+});
+
+document.getElementById('simPlayPauseBtn').addEventListener('click', (e) => {
+  if (!cowSimulator) return;
+  const nowPaused = cowSimulator.setPaused(!cowSimulator.isPaused());
+  e.target.textContent = nowPaused ? '▶ Retomar' : '⏸ Pausar';
+});
+
+document.getElementById('simResetCamBtn').addEventListener('click', () => {
+  if (cowSimulator) cowSimulator.resetCamera();
 });
 
 installClosedByFallback();

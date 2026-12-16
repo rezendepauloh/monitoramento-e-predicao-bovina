@@ -184,19 +184,25 @@ ensure_dashboard_assets() {
     local leaflet_dir="${SCRIPT_DIR}/apps/dashboard/static/vendor/leaflet"
     local css_file="${leaflet_dir}/leaflet.css"
     local js_file="${leaflet_dir}/leaflet.js"
-    if [ -s "$css_file" ] && [ -s "$js_file" ]; then
+    local layers_png="${leaflet_dir}/images/layers.png"
+    local layers_2x="${leaflet_dir}/images/layers-2x.png"
+    if [ -s "$css_file" ] && [ -s "$js_file" ] && [ -s "$layers_png" ] && [ -s "$layers_2x" ]; then
         return 0
     fi
 
     echo -e "${C_YELLOW}Baixando assets locais do Leaflet (OpenStreetMap) para o Dashboard...${C_RESET}"
-    mkdir -p "$leaflet_dir"
+    mkdir -p "${leaflet_dir}/images"
     local base_url="https://unpkg.com/leaflet@1.9.4/dist"
     if command -v curl >/dev/null 2>&1; then
-        curl -fsSL "${base_url}/leaflet.css" -o "$css_file" || echo -e "${C_RED}Aviso: falha ao baixar leaflet.css${C_RESET}"
-        curl -fsSL "${base_url}/leaflet.js" -o "$js_file" || echo -e "${C_RED}Aviso: falha ao baixar leaflet.js${C_RESET}"
+        [ -s "$css_file" ] || curl -fsSL "${base_url}/leaflet.css" -o "$css_file" || echo -e "${C_RED}Aviso: falha ao baixar leaflet.css${C_RESET}"
+        [ -s "$js_file" ] || curl -fsSL "${base_url}/leaflet.js" -o "$js_file" || echo -e "${C_RED}Aviso: falha ao baixar leaflet.js${C_RESET}"
+        [ -s "$layers_png" ] || curl -fsSL "${base_url}/images/layers.png" -o "$layers_png" || true
+        [ -s "$layers_2x" ] || curl -fsSL "${base_url}/images/layers-2x.png" -o "$layers_2x" || true
     elif command -v wget >/dev/null 2>&1; then
-        wget -qO "$css_file" "${base_url}/leaflet.css" || echo -e "${C_RED}Aviso: falha ao baixar leaflet.css${C_RESET}"
-        wget -qO "$js_file" "${base_url}/leaflet.js" || echo -e "${C_RED}Aviso: falha ao baixar leaflet.js${C_RESET}"
+        [ -s "$css_file" ] || wget -qO "$css_file" "${base_url}/leaflet.css" || echo -e "${C_RED}Aviso: falha ao baixar leaflet.css${C_RESET}"
+        [ -s "$js_file" ] || wget -qO "$js_file" "${base_url}/leaflet.js" || echo -e "${C_RED}Aviso: falha ao baixar leaflet.js${C_RESET}"
+        [ -s "$layers_png" ] || wget -qO "$layers_png" "${base_url}/images/layers.png" || true
+        [ -s "$layers_2x" ] || wget -qO "$layers_2x" "${base_url}/images/layers-2x.png" || true
     else
         echo -e "${C_RED}Aviso: curl/wget não encontrado para baixar o Leaflet localmente.${C_RESET}"
     fi

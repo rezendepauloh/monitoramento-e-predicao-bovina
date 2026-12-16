@@ -2,7 +2,7 @@
  * Lógica pura do coletor Apis (sem dependências de DOM) para facilitar testes unitários.
  */
 
-export const APP_VERSION = '1.4.1';
+export const APP_VERSION = '1.5.1';
 
 export const DEFAULT_COLLARS = Object.freeze([
   { id: 'Colar 01', code: '01', color: 'Azul',       swatch: '#2563eb', textOnSwatch: '#ffffff' },

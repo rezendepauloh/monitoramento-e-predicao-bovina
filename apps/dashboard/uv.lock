@@ -35,7 +35,7 @@ wheels = [
 
 [[package]]
 name = "bovine-dashboard"
-version = "1.4.1"
+version = "1.5.1"
 source = { editable = "." }
 dependencies = [
     { name = "fastapi" },

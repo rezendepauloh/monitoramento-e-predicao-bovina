@@ -18,11 +18,21 @@
         <p class="subtitle">Pecuária de Precisão · Embrapa Gado de Corte &amp; FACOM/UFMS</p>
       </div>
       <div class="header-meta">
-        <span class="version-pill" id="versionPill">v1.2.0</span>
+        <span class="version-pill" id="versionPill">v1.4.1</span>
         <span class="header-badge" id="modelBadge">Carregando...</span>
       </div>
     </header>
 
+    <nav class="top-tabs" role="tablist" aria-label="Navegação principal do painel">
+      <button type="button" class="tab-btn active" id="tabBtnDashboard" role="tab" aria-selected="true" aria-controls="panelDashboard">
+        📊 Dashboard &amp; Métricas
+      </button>
+      <button type="button" class="tab-btn" id="tabBtnAbout" role="tab" aria-selected="false" aria-controls="panelAbout">
+        🐄 Sobre o Projeto &amp; Simulador 3D (WebGL2)
+      </button>
+    </nav>
+
+    <div id="panelDashboard" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnDashboard">
     <!-- KPIs principais -->
     <section class="kpi-grid" aria-label="Indicadores principais">
       <article class="card kpi">
@@ -232,6 +242,108 @@
       </div>
       <div class="pagination-bar" id="coveragePagination" aria-label="Paginação da cobertura"></div>
     </section>
+    </div>
+
+    <div id="panelAbout" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnAbout" hidden>
+      <!-- Simulador 3D WebGL2 -->
+      <section class="card">
+        <div class="section-head">
+          <div>
+            <h2>Simulador 3D WebGL2 — Comportamento Bovino (Raça Nelore)</h2>
+            <p class="hint">Visualização interativa em tempo real dos 7 comportamentos monitorados pelo colar IMU + GPS. Arraste para girar a câmera e use a roda do mouse para zoom.</p>
+          </div>
+          <div class="sim-toolbar">
+            <button type="button" class="btn-secondary" id="simPlayPauseBtn">⏸ Pausar</button>
+            <button type="button" class="btn-secondary" id="simResetCamBtn">🎯 Resetar Câmera</button>
+          </div>
+        </div>
+
+        <div class="sim-behavior-pills" id="simBehaviorButtons" role="group" aria-label="Selecionar comportamento do bovino">
+          <button type="button" class="sim-pill active" data-behavior="Andando">🚶 Andando</button>
+          <button type="button" class="sim-pill" data-behavior="Comendo/Procurando">🌿 Comendo/Procurando</button>
+          <button type="button" class="sim-pill" data-behavior="Bebendo água">💧 Bebendo água</button>
+          <button type="button" class="sim-pill" data-behavior="Deitado (parado)">💤 Deitado (parado)</button>
+          <button type="button" class="sim-pill" data-behavior="Ruminando (Deitado)">🐄 Ruminando (Deitado)</button>
+          <button type="button" class="sim-pill" data-behavior="Em pé (parado)">🧍 Em pé (parado)</button>
+          <button type="button" class="sim-pill" data-behavior="Ruminando (Em pé)">🌾 Ruminando (Em pé)</button>
+        </div>
+
+        <div class="sim-layout">
+          <div class="sim-viewport-wrap">
+            <canvas id="cowWebglCanvas" width="760" height="440" aria-label="Simulador 3D WebGL2 de vaca Nelore"></canvas>
+            <div class="sim-overlay-badge" id="simActiveBadge">Andando</div>
+            <div class="sim-fallback" id="simWebglFallback" hidden>WebGL2 não suportado neste navegador.</div>
+          </div>
+
+          <aside class="sim-telemetry-panel">
+            <h3 id="simBehaviorTitle">Andando</h3>
+            <p class="hint" id="simBehaviorDesc">Deslocamento contínuo pelo piquete com passos coordenados, balanço leve de cabeça e velocidade GPS elevada.</p>
+
+            <div class="sim-sensor-card">
+              <span class="sim-sensor-head">Assinatura Esperada no Colar IMU + GPS</span>
+              <div class="sim-meter-row">
+                <span>ODBA (Aceleração Dinâmica)</span>
+                <div class="bar-track"><div class="bar-fill" id="simMeterOdba"></div></div>
+                <strong class="mono" id="simValOdba">—</strong>
+              </div>
+              <div class="sim-meter-row">
+                <span>Inclinação do Pescoço (Pitch)</span>
+                <div class="bar-track"><div class="bar-fill" id="simMeterPitch"></div></div>
+                <strong class="mono" id="simValPitch">—</strong>
+              </div>
+              <div class="sim-meter-row">
+                <span>Giroscópio (Cabeça/Mandíbula)</span>
+                <div class="bar-track"><div class="bar-fill" id="simMeterGyro"></div></div>
+                <strong class="mono" id="simValGyro">—</strong>
+              </div>
+              <div class="sim-meter-row">
+                <span>Velocidade GPS</span>
+                <div class="bar-track"><div class="bar-fill" id="simMeterSpeed"></div></div>
+                <strong class="mono" id="simValSpeed">—</strong>
+              </div>
+            </div>
+
+            <div class="sim-collar-legend">
+              <span class="led-dot"></span>
+              <span>O colar verde no pescoço da Nelore indica a posição do módulo <strong>IMU 9-DOF + GPS</strong> usado nos experimentos reais da Embrapa.</span>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Explicação Científica e Arquitetura do Projeto -->
+      <section class="card">
+        <div class="section-head">
+          <div>
+            <h2>Sobre o Projeto — Pecuária de Precisão (Embrapa &amp; UFMS)</h2>
+            <p class="hint">Ecossistema completo de monitoramento e predição de comportamento bovino em pastagem extensiva, originado na dissertação de mestrado de Paulo Henrique Gonçalves Rezende (2019).</p>
+          </div>
+        </div>
+
+        <div class="about-grid">
+          <article class="about-box">
+            <span class="about-step">1. Hardware &amp; Firmware ($BOV2)</span>
+            <h3>Colar Embarcado (Arduino Fio)</h3>
+            <p>Acoplado ao pescoço do animal com acelerômetro, giroscópio e magnetômetro 9-DOF (Pololu LSM303 + L3G), GPS NMEA e sensor LDR. O protocolo atômico <code>$BOV2</code> garante integridade com checksum XOR e Watchdog Timer.</p>
+          </article>
+          <article class="about-box">
+            <span class="about-step">2. Coleta em Campo (PWA)</span>
+            <h3>Aplicativo Apis Offline-First</h3>
+            <p>Observadores em campo registram o comportamento visual real do bovino no pasto sem conexão à internet, com tema AMOLED de ultrabaixo consumo e exportação compatível com o formato histórico <code>Apis.csv</code>.</p>
+          </article>
+          <article class="about-box">
+            <span class="about-step">3. Pré-processamento (Polars)</span>
+            <h3>Alinhamento Temporal &amp; Física IMU</h3>
+            <p>Higieniza logs de múltiplas gerações (2013–2026), alinha os sinais do colar às anotações do Apis via <code>join_asof</code> e extrai atributos físicos como <strong>ODBA</strong>, magnitude de aceleração, <em>pitch</em> e <em>roll</em>.</p>
+          </article>
+          <article class="about-box">
+            <span class="about-step">4. Predição (scikit-learn)</span>
+            <h3>Validação Sem Data Leakage</h3>
+            <p>Avalia modelos (Random Forest, HistGradientBoosting, ExtraTrees, etc.) em <strong>6 Cenários × 4 Metodologias</strong> usando <code>StratifiedGroupKFold</code> sobre <code>group_id</code>, garantindo generalização para animais inéditos.</p>
+          </article>
+        </div>
+      </section>
+    </div>
   </div>
 
   <!-- Feature #1: Modal nativo "Raio-X do Modelo" (<dialog> seguindo Modern Web Guidance) -->
