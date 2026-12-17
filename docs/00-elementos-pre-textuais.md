@@ -1,86 +1,81 @@
-[Sumário](README.md) | [Capítulo 1 — Introdução →](01-introducao.md)
+🌐 **Language / Idioma:** **English** | [Português (PT-BR)](00-elementos-pre-textuais.pt-BR.md)
+
+[Table of Contents](README.md) | [Chapter 1 — Introduction →](01-introducao.md)
 
 ---
 
 <p align="center">
-  <img src="img/logo-ufms-capa.png" alt="Logo UFMS" width="120" />
+  <img src="img/logo-ufms-capa.png" alt="UFMS Logo" width="120" />
 </p>
 
-# Predição do Comportamento Bovino com Sensores de Posição e Movimentação
+# Cattle Behavior Prediction with Position and Movement Sensors
 
-**Autor:** Paulo Henrique Gonçalves Rezende  
-**Instituição:** Universidade Federal de Mato Grosso do Sul (UFMS) — Faculdade de Computação (FACOM)  
-**Programa:** Mestrado Profissional em Computação Aplicada  
-**Local e Data:** Campo Grande – MS, Setembro de 2019  
-**Orientadora:** Profª. Drª. Hana Karina Salles Rubinsztejn  
-**Coorientador:** Prof. Dr. Pedro Paulo Pires  
+**Author:** Paulo Henrique Gonçalves Rezende  
+**Institution:** Federal University of Mato Grosso do Sul (UFMS) — Faculty of Computing (FACOM)  
+**Program:** Professional Master's in Applied Computing  
+**Location and Date:** Campo Grande – MS, Brazil, September 2019  
+**Advisor:** Prof. Dr. Hana Karina Salles Rubinsztejn  
+**Co-advisor:** Prof. Dr. Pedro Paulo Pires  
 
-## Banca Examinadora *(04 de setembro de 2019)*
+## Examination Board *(September 4, 2019)*
 
-- **Profª. Drª. Hana Karina Salles Rubinsztejn** — Orientadora (FACOM/UFMS)
-- **Prof. Dr. Pedro Paulo Pires** — Coorientador (Embrapa Gado de Corte)
-- **Prof. Dr. Irineu Sotoma** — Convidado
-- **Prof. Dr. Eraldo Luis Rezende Fernandes** — Convidado
+- **Prof. Dr. Hana Karina Salles Rubinsztejn** — Advisor (FACOM/UFMS)
+- **Prof. Dr. Pedro Paulo Pires** — Co-advisor (Embrapa Beef Cattle)
+- **Prof. Dr. Irineu Sotoma** — External Examiner
+- **Prof. Dr. Eraldo Luis Rezende Fernandes** — External Examiner
 
-## Ficha Catalográfica
+## Cataloging Data
 
-> Paulo Henrique Gonçalves Rezende. *Predição do Comportamento Bovino com Sensores de Posição e Movimentação*. Campo Grande – MS, Setembro de 2019. 108 p. : il. (algumas color.) ; 30 cm. Dissertação (Mestrado) – Universidade Federal de Mato Grosso do Sul – UFMS, Faculdade de Computação, Mestrado em Computação Aplicada, Setembro de 2019.  
-> 1. Comportamento animal. 2. Pecuária de precisão. 3. Aprendizado de Máquina. 4. Rede de Sensores sem Fio. CDU 02:141:005.7
+> Paulo Henrique Gonçalves Rezende. *Predição do Comportamento Bovino com Sensores de Posição e Movimentação* (*Cattle Behavior Prediction with Position and Movement Sensors*). Campo Grande – MS, September 2019. 108 p. : ill. (some color) ; 30 cm. Thesis (Master's) – Federal University of Mato Grosso do Sul – UFMS, Faculty of Computing, Master's in Applied Computing, September 2019.  
+> 1. Animal behavior. 2. Precision livestock farming. 3. Machine Learning. 4. Wireless Sensor Network. UDC 02:141:005.7
 
-## Dedicatória
+## Dedication
 
-> *Este trabalho é dedicado às crianças adultas que, quando pequenas, sonharam em se tornar cientistas.*
+> *This work is dedicated to the grown-up children who, when they were young, dreamed of becoming scientists.*
 
-## Agradecimentos
+## Acknowledgments
 
-Primeiramente a Deus, que me deu o dom da vida e, sempre nos momentos mais difíceis, me deu forças para continuar trilhando esse árduo caminho. A minha família, meus pais Astro e Cátia, e ao meu irmão Bruno, por reconhecerem a importância do mestrado e me incentivarem a prosseguir sempre em frente. Aos meus queridos amigos da AGETIC/UFMS, por onde trabalhei alguns anos, em especial à equipe da Sala 11: Egon Dadalt, César Cardoso, Celso Sabanae, Jeferson Soares e Ana Policarpo por me auxiliarem e ajudarem a sanar muitas dúvidas. Aos meus amigos do Ministério Público do Estado de Mato Grosso do Sul, na coordenadoria da SEPLANGE, por acreditarem e incentivarem a concluir o mestrado, e o pessoal da STI, que sempre me auxiliou com solução de dúvidas e auxílio pedagógico, com os conhecimentos aqui adquiridos seremos capazes de integrar ainda mais nossas soluções. Aos meus professores, desde o Ensino Fundamental até essa Pós-Graduação, que moldaram meu saber e caráter em todos esses anos. Esse título também pertence à vocês. A professora Dra. Hana Karina Salles Rubinsztejn, que, além de me orientar, auxiliou com aspectos essenciais para a adição de conteúdo nesse trabalho. Obrigado pela paciência e respeito. Ao Dr. Pedro Paulo Pires, pela humildade e por estar sempre disposto a contribuir com informações para melhorar a aferição de dados. Ao Prof. Dr. Eraldo Luis Rezende Fernandes que auxiliou com informações sobre Aprendizado de Máquina e Inteligência Artificial, e ao apoio e incentivo no final do projeto. Meu agradecimento eterno. A equipe da Embrapa Gado de Corte e do Mangueiro Digital, Quintino Izidio dos Santos Neto e Camilo Carromeu, que estiveram presentes durante os experimentos e contribuíram emocionalmente para a continuação do projeto. Aos meus amigos que ganhei durante o programa do mestrado, Luciano Corrêa, Fernando Fernandes, Fernando Rech, Adair Oliveira, Geazy Menezes, Ederson da Costa, Higor Nucci, Igor Ortiz e outros pelo apoio emocional e força durante as disciplinas que fizemos juntos e nos corredores da UFMS, sempre auxiliando com informações e palavras animadoras. Aos meus melhores amigos, Mária Luísa Marques, Endi Queiroz, Rogger Pelzl, Vandressa Xavier, Lucas Recalde, Bruno Roja, Byanca Goés, nosso grupo intitulado VANGUARDAS, desde o ensino médio. Quero dizer para vocês que ainda continuo esperançoso
+First to God, who gave me the gift of life and, always in the hardest moments, gave me strength to keep walking this arduous path. To my family, my parents Astro and Cátia, and my brother Bruno, for recognizing the importance of the Master's degree and encouraging me to always move forward. To my dear friends at AGETIC/UFMS, where I worked for a few years, especially the Room 11 team: Egon Dadalt, César Cardoso, Celso Sabanae, Jeferson Soares, and Ana Policarpo for helping me and answering many questions. To my friends at the Public Prosecutor's Office of the State of Mato Grosso do Sul (SEPLANGE) and the STI team, for believing in and encouraging me to complete the Master's degree. To my teachers, from elementary school through graduate school, who shaped my knowledge and character over all these years. To Prof. Dr. Hana Karina Salles Rubinsztejn, who, besides advising me, helped with essential aspects of this work—thank you for your patience and respect. To Dr. Pedro Paulo Pires, for his humility and constant willingness to contribute to improving data collection. To Prof. Dr. Eraldo Luis Rezende Fernandes, who helped with Machine Learning and Artificial Intelligence, and for his support at the end of the project. To the Embrapa Beef Cattle and Digital Corral (*Mangueiro Digital*) team, Quintino Izidio dos Santos Neto and Camilo Carromeu, who were present during the experiments and provided great support. To my friends from the Master's program, Luciano Corrêa, Fernando Fernandes, Fernando Rech, Adair Oliveira, Geazy Menezes, Ederson da Costa, Higor Nucci, Igor Ortiz, and others, for their support during classes. And to my best friends, Mária Luísa Marques, Endi Queiroz, Rogger Pelzl, Vandressa Xavier, Lucas Recalde, Bruno Roja, and Byanca Goés (our group VANGUARDAS since high school): I am still hopeful about changing the world, and this work is a tribute to you.
 
-para mudar o mundo e esse trabalho, além de homenageá-los, serve como propósito de que continuo nesse caminho.
+## Epigraph
 
-## Epígrafe
-
-> *"A ciência atua na fronteira entre o conhecimento e a ignorância, sem medo de admitir que não sabemos. Não há nenhuma vergonha nisso. A única vergonha é fingir que temos todas as respostas."*  
+> *"Science operates on the frontier between knowledge and ignorance, without fear of admitting that we do not know. There is no shame in that. The only shame is pretending that we have all the answers."*  
 > — **Neil DeGrasse Tyson**
 
-## Resumo
+## Abstract (PT-BR Summary)
 
-No âmbito da Pecuária de Precisão, este trabalho visa a identificação do comportamento bovino, ressaltando o reconhecimento de padrões dos animais no pasto, registrados através de sensores de sua movimentação e utilização de algoritmos de classificação supervisionada. Colares contendo GPS, giroscópio, magnetômetro e acelerômetro foram colocados em animais e em diversos experimentos na Embrapa Gado de Corte para coletar esses dados. Enquanto os bovinos estavam percorrendo o pasto no seu habitat natural, foram registrados manualmente as informações de seu comportamento por meio de um software em dispositivo móvel. Após o experimento, foram reunidos os dados e pré-processados com inclusão de metodologias e métricas para aperfeiçoamento do aprendizado de máquina supervisionado, que foram identificadas como Cenários e então treinados e testados. Dentre eles, o Cenário que melhor apresentou resultados obteve 48% de acertos na média aritmética dos algoritmos testados. Essa pesquisa conta com o apoio e parceria entre Embrapa Gado e Corte e FACOM/UFMS. 
+Within the scope of Precision Livestock Farming, this work aims to identify cattle behavior, highlighting the recognition of animal patterns in the pasture, recorded through movement sensors and the use of supervised classification algorithms. Collars containing GPS, gyroscope, magnetometer, and accelerometer were placed on animals in several experiments at Embrapa Beef Cattle to collect this data. While cattle were roaming the pasture in their natural habitat, their behavior information was manually recorded using software on a mobile device. After the experiment, data were gathered and preprocessed with the inclusion of methodologies and metrics to improve supervised machine learning, which were identified as Scenarios and then trained and tested. Among them, the scenario that presented the best results obtained 48% accuracy in the arithmetic average of the tested algorithms. This research was supported by the partnership between Embrapa Beef Cattle and FACOM/UFMS.
 
-**Palavras-chave:** Pecuária de precisão. Comportamento Bovino. Aprendizado de Máquina. Sensores
+**Keywords:** Precision livestock farming. Cattle behavior. Machine Learning. Sensors.
 
-## Abstract
+## List of Abbreviations and Acronyms
 
-Within the scope of Precision Livestock, this work aims to identify bovine behavior, highlighting the recognition of animal patterns in the pasture, recorded through movement sensors and the use of supervised classification algorithms. Necklaces containing GPS, gyroscope, magnetometer and accelerometer were placed on animals and in several experiments at Embrapa Gado de Corte to collect this data. While cattle were roaming the pasture in their natural habitat, their behavior information was manually recorded using software on a mobile device. After the experiment, data were gathered and preprocessed with the inclusion of methodologies and metrics to improve supervised machine learning, which were identified as Scenarios and then trained and tested. Among them, the scenario that presented the best results obtained 48% of correct answers in the arithmetic average of the tested algorithms. This research has the support and partnership between Embrapa Gado de Corte and FACOM/UFMS. Key-words: Precision livestock farming. Cattle behavior. Machine Learning. Sensors.
-
-## Lista de Abreviaturas e Siglas
-
-| Sigla | Significado |
+| Acronym | Meaning |
 | :--- | :--- |
-| **ADC** | Conversor Analógico/Digital |
+| **ADC** | Analog-to-Digital Converter |
 | **BSD** | Berkeley Software Distribution License |
 | **CSMA-CA** | Carrier Sense Multiple Access - Collision Avoidance |
-| **e-SAPI** | Sistema Agropecuário de Produção Integrada |
-| **EMBRAPA** | Empresa Brasileira de Pesquisa Agropecuária |
-| **FACOM** | Faculdade de Computação da UFMS |
+| **e-SAPI** | Integrated Beef Production System |
+| **EMBRAPA** | Brazilian Agricultural Research Corporation |
+| **FACOM** | Faculty of Computing at UFMS |
 | **GDOP** | Geometric Dilution of Precision |
 | **GPLv3** | General Public License version 3 |
 | **GPS** | Global Positioning System |
-| **IA** | Inteligência Artificial |
-| **IBGE** | Instituto Brasileiro de Geografia e Estatística |
+| **IA / AI** | Artificial Intelligence |
+| **IBGE** | Brazilian Institute of Geography and Statistics |
 | **IEEE** | Institute of Electrical and Electronic Engineers |
 | **IoT** | Internet of Things |
-| **KDD** | Knowledge Discovery in Database |
+| **KDD** | Knowledge Discovery in Databases |
 | **KNN** | K Nearest Neighbors |
-| **MAPA** | Ministério da Agricultura, Pecuária e Abastecimento |
+| **MAPA** | Ministry of Agriculture, Livestock, and Supply (Brazil) |
 | **NMEA** | National Marine Electronics Association |
-| **RFID** | Radio-Frequency IDentification |
-| **RSSF** | Redes de Sensores Sem Fio |
+| **RFID** | Radio-Frequency Identification |
+| **RSSF / WSN** | Wireless Sensor Networks |
 | **RTF** | Rich Text Format |
 | **SVM** | Support Vector Machines |
-| **UFMS** | Universidade Federal de Mato Grosso do Sul |
+| **UFMS** | Federal University of Mato Grosso do Sul |
 | **WEKA** | Waikato Environment for Knowledge Analysis |
-| **WSN** | Wireless Sensor Networks |
 
 ---
 
-[Sumário](README.md) | [Capítulo 1 — Introdução →](01-introducao.md)
+[Table of Contents](README.md) | [Chapter 1 — Introduction →](01-introducao.md)

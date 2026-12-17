@@ -1,136 +1,132 @@
-[← Capítulo 4 — Desenvolvimento dos Colares](04-desenvolvimento-dos-colares.md) | [Sumário](README.md) | [Capítulo 6 — Pré-processamento →](06-pre-processamento.md)
+🌐 **Language / Idioma:** **English** | [Português (PT-BR)](05-experimentos-na-embrapa.pt-BR.md)
+
+[← Chapter 4 — Collar Development](04-desenvolvimento-dos-colares.md) | [Table of Contents](README.md) | [Chapter 6 — Data Preprocessing →](06-pre-processamento.md)
 
 ---
 
-# 5. Experimentos na Embrapa
+# 5. Experiments at Embrapa
 
-Este capítulo apresenta os experimentos realizados na Embrapa Gado e Corte em parceria com a FACOM/UFMS. As técnicas empregadas, bem como os equipamentos citados anteriormente foram colocados em campo para realizar os estudos propostos. Com os colares confeccionados e os devidos testes realizados, os dados foram coletados e tratados posteriormente. Esse capítulo foi segmentado na seguinte estrutura: a Seção 5.1 apresenta o Mangueiro Digital, onde são realizados os experimentos nos animais. A Seção 5.2 informa acerca dos animais utilizados nos experimentos. A Seção 5.3 trata do Software para anotações de comportamento, o Apis. A Seção 5.5 demonstra o tratamento dos dados coletados pelos sensores e a Seção 5.6 conclui o capítulo.
+This chapter presents the experiments conducted at **Embrapa Beef Cattle** in partnership with FACOM/UFMS. The techniques and equipment described previously were deployed in the field to carry out the proposed studies. With the collars built and tested, data were collected and subsequently processed. This chapter is structured as follows: Section 5.1 presents the Digital Corral (*Mangueiro Digital*), where the animal experiments take place. Section 5.2 provides information about the animals used in the experiments. Section 5.3 covers the behavior annotation software, Apis. Section 5.5 demonstrates the processing of sensor-collected data, and Section 5.6 concludes the chapter.
 
-## 5.1 O Mangueiro Digital
+## 5.1 The Digital Corral (*Mangueiro Digital*)
 
-O Mangueiro Digital é um laboratório de Pecuária de Precisão desenvolvido pela Embrapa Gado e Corte, em parceria com a Tramasul, em 2015. É um ambiente antiestresse para o manejo dos bovinos seguindo as orientações do Programa de Boas Práticas Agropecuárias (EMBRAPA, 2012).
+The Digital Corral is a Precision Livestock Farming laboratory developed by Embrapa Beef Cattle in partnership with Tramasul in 2015. It is an anti-stress environment for cattle handling following the guidelines of the Good Agricultural Practices Program (EMBRAPA, 2012).
 
-![Figura 19 — Mangueiro Digital](img/fig19-mangueiro-digital.jpg)
+![Figure 19 — Digital Corral](img/fig19-mangueiro-digital.jpg)
 
-*Figura 19: Mangueiro Digital.*
+*Figure 19: Digital Corral (Mangueiro Digital).*
 
-O pasto abrange uma área de $13.619{,}82\,\text{m}^2$ , constituído por um ambiente com árvores para sombras, bebedouro e capim. A estrutura desse inclui uma balança de passagem e o e-apart, uma infraestrutura composta de mecânica, eletrônica e softwares que estão associados a um chip que identifica os animais por RFID de modo rápido e seguro para o manejo (EMBRAPA, 2015a). A Figura 19 apresenta o principal arranjo de manejo dos animais. Esses adentram em fila indiana pelo percurso até serem encarcerados nesse compartimento, onde veterinários, técnicos da Embrapa e pesquisadores o tratam individualmente, conforme a ilustração mostrada na Figura 20. Aqui é o local onde são adicionados os colares, sendo bem amarrados para evitar que se soltem durante a pesquisa.
+The pasture covers an area of $13,619.82\,\text{m}^2$, featuring shade trees, a water trough, and grass. Its structure includes a walk-over weighing scale and *e-apart*, an infrastructure combining mechanics, electronics, and software linked to an RFID chip that identifies animals quickly and safely for handling (EMBRAPA, 2015a). Figure 19 shows the main animal handling layout. Cattle enter in single file along the chute until they are restrained in this compartment, where veterinarians, Embrapa technicians, and researchers handle them individually, as illustrated in Figure 20. Here is where the collars are fitted and securely fastened to prevent them from coming loose during the research.
 
-![Figura 20 — Seleção de animais no Mangueiro](img/fig20-selecao-animais.jpg)
+![Figure 20 — Animal selection at the Corral](img/fig20-selecao-animais.jpg)
 
-*Figura 20: Seleção de animais no Mangueiro para a adição dos colares.*
+*Figure 20: Animal selection at the Corral for fitting the collars.*
 
-## 5.2 Informações acerca dos animais do experimento
+## 5.2 Information About the Experiment Animals
 
-Oito animais estavam no pasto no período dos experimentos e estiveram sob observação, dispostos pelo pasto com alimento necessário, água e tratamento a qualquer momento pelos profissionais da Embrapa. A Figura 21 mostra os animais com os colares aguardando o manejo dos bovinos remanescentes. A escolha dos bovinos foi realizada de forma aleatória, visto que os técnicos da Embrapa deslocavam uma manada de animais até a seleção no Mangueiro Digital. A partir disso, eram colocados de acordo com os primeiros que estavam na manada. O
+Eight animals were in the pasture during the experiments and remained under observation, with access to feed, water, and care at any time from Embrapa professionals. Figure 21 shows the animals wearing the collars while awaiting handling of the remaining cattle. Cattle were selected randomly as Embrapa technicians moved a herd to the Digital Corral selection area, fitting collars on the first animals in the herd. The remaining animals were separated into another area so that only the eight selected animals remained for the experiment.
 
-![Figura 21 — Animais preparados após a inserção dos colares](img/fig21-animais-colares.jpg)
+![Figure 21 — Animals prepared after collar fitting](img/fig21-animais-colares.jpg)
 
-*Figura 21: Animais preparados após a inserção dos colares.*
+*Figure 21: Animals prepared after fitting the collars.*
 
-restante era separado para outra região, a fim de deixar apenas os oito selecionados para a experimentação.
+## 5.3 Apis Software
 
-## 5.3 Software Apis
+To apply supervised classification algorithms, the behavior classes to be analyzed must be recorded. The created instances correspond to the behaviors performed by the cattle, which must be annotated at the time the experiment takes place. In Godsk and Kjaergaard (2011), similar tests were performed using pen-and-paper clipboards, which—besides the effort of digitizing—can introduce annotation errors. Given these factors, Jesus (2014) developed the first prototype of **Apis**, the behavior annotation software. The app was developed for Android devices, featuring large buttons to facilitate recording during collection. Later, Lomba (2015) added more behaviors to the original set—allowing up to 6 behaviors configured before collection (Figure 22(a))—and support for up to 4 collars during experiments. In this work, it was necessary to add 4 more collars for recording and color-code the buttons for pasture identification, as seen in Figure 22(b). A notification alert was also added to remind the analyst to record observations every 5 minutes. Since the software had been developed for Android versions prior to Marshmallow (6.0), installation on the experiment device initially failed because GPS permissions had to be accepted at runtime/install time (ANDRIOTIS; SASSE; STRINGHINI, 2016), requiring script updates for compatibility.
 
-Para realizar a aplicação dos algoritmos de classificação supervisionada, é preciso aplicar as classes que serão analisadas pelo software posteriormente. As instâncias criadas são os comportamentos que os bovinos realizam. Para essa tarefa, é necessário anotar os mesmos no momento em que o experimento é realizado. Nos trabalhos de Godsk e Kjaergaard (2011) foram executados testes similares, porém com anotações feitas por pesquisadores em pranchetas com caneta e papel. Esse procedimento, além do esforço de transferir para informações digitais, pode gerar erros no momento da anotação. Diante desses fatores, Jesus (2014) desenvolveu o primeiro protótipo do Apis, o software de anotações de comportamento. O aplicativo foi desenvolvido para aparelhos Android, possui botões grandes para facilitar o registro no momento da coleta. Mais tarde, Lomba (2015) adicionou mais comportamentos dos originais do trabalho anterior, sendo possível cadastrar até 6 comportamentos, sendo configurados antes da coleta (Figura 22(a)) e também adicionou até 4 colares para serem anotados durante os seus experimentos. Esse trabalho sentiu a necessidade de acrescentar mais 4 colares para os registros
-
-| (a) Pré-Seleção | (b) Botões | (c) Comportamentos |
+| (a) Pre-Selection | (b) Buttons | (c) Behaviors |
 | :---: | :---: | :---: |
-| ![Pré-Seleção](img/fig22a-apis-pre-selecao.png) | ![Botões](img/fig22b-apis-botoes.png) | ![Comportamentos](img/fig22c-apis-comportamentos.png) |
+| ![Pre-Selection](img/fig22a-apis-pre-selecao.png) | ![Buttons](img/fig22b-apis-botoes.png) | ![Behaviors](img/fig22c-apis-comportamentos.png) |
 
-*Figura 22: O Software de Coleta de Comportamento – Apis.*
+*Figure 22: The Behavior Collection Software – Apis.*
 
-e a coloração dos botões para a identificação no pasto, conforme é possível analisar na Figura 22(b). Foi adicionado um alerta de notificação para lembrar o analista de efetuar a coleta a cada 5 minutos. Como o software havia sido desenvolvido para versões anteriores ao Android Marshmallow (Versão 6.0), a instalação no aparelho que seria utilizado nos experimentos não
+Smith et al. (2016) used a similar tool, the WhatISee application, which records behavioral observations in the field—capturing behavior, action, time, date, elapsed session time, and location (latitude, longitude, altitude) at the press of a button, with vibration/sound interval alerts and email export.
 
-foi bem sucedida. As permissões do GPS, a partir dessa versão, devem ser aceitas no momento da instalação de algum aplicativo, o que bloqueava a instalação original (ANDRIOTIS; SASSE; STRINGHINI, 2016). Foi preciso editar alguns scripts e atualizá-los para o funcionamento dessa versão adiante. Smith et al. (2016) utilizaram uma fonte similar, a aplicação WhatISee. Basicamente, ele pode fazer observações comportamentais de variados objetos no campo. Ao pressionar um botão, é possível registrar o comportamento, a ação, hora, data e o tempo decorrido desde o início da sessão e a localização (latitude, longitude e altitude). Assim como o Apis, é possível editar as classes antes da coleta para que o sistema cadastre conforme o objetivo. Os registros são enviados posteriormente por email e existe um alerta de vibração e/ou som para alertar dos intervalos entre as coletas.
+### 5.3.1 Behaviors
 
-### 5.3.1 Comportamentos
+To provide classes for subsequent Machine Learning classification, annotations were performed in Apis using the same six behaviors cataloged by Lomba (2015): Ruminating (Standing), Ruminating (Lying), Walking (Figure 23(d)), Eating/Foraging (Figure 23(c)), Standing (Idle) (Figure 23(b)), and Lying (Idle) (Figure 23(a)). The goal was to annotate behavior at intervals of at most 5 minutes. If the animal remained in the same behavior for 5 minutes, a new record was added for that same class. If a behavior transition occurred within that interval, it was recorded immediately. Sometimes it is not possible to record the exact instant of transition when observing multiple animals simultaneously; one of the scenarios discussed in Chapter 6 addresses this by propagating behavior classes across transition intervals.
 
-Para adicionar classes para posterior classificação por Aprendizado de Máquina, a anotação no Apis foi realizada. Os comportamentos continuaram sendo os mesmos catalogados por Lomba (2015), sendo: Ruminando (Em pé), Ruminando (Deitado), Andando (Figura 23(d)), Comendo/Procurando (Figura 23(c)), Em Pé (Parado) (Figura 23(b)), Deitado (Parado) (Figura 23(a)). O objetivo era fazer a anotação do comportamento em um intervalo de no máximo 5 minutos. Caso o bovino permanecesse no mesmo comportamento em 5 minutos, um novo registro era adicionado na mesma classe, por exemplo: o animal está deitado e continuou deitado durante o intervalo de 5 minutos, então é registrado ”Deitado” novamente. Se houver a transição de comportamento dentro desse intervalo, esse é registrado, como exemplo se o bovino está deitado e se levantou, nesse instante é registrado o comportamento ”Em Pé”. Algumas vezes não é possível registrar o valor no instante correto, pois a transição pode ser realizada por vários animais sendo observados e o cadastro é individual, contudo um dos cenários que serão discutidos no Capítulo 6 tentará sanar esse problema atribuindo as mesmas classes de comportamento em intervalos das transições, tanto para períodos posteriores à transição quanto anteriores.
+### 5.3.2 Collected Data
 
-### 5.3.2 Dados coletados
+Using the collection software simplified behavior annotation. Transcribed records are stored in a text document in the device's internal memory containing: Annotated Collar ID; Latitude; Longitude; Date and Time; Annotated Collar Color; and Behavior.
 
-O uso do software de coleta simplificou as anotações dos comportamentos. Os registros transcritos são armazenados em um documento de texto na memória interna do aparelho, contendo: ID do Colar anotado; Latitude; Longitude; Data e Hora; Cor do colar anotado e Comportamento.
-
-| (a) Deitado | (b) Parado |
+| (a) Lying | (b) Standing |
 | :---: | :---: |
-| ![Deitado](img/fig23a-deitado.jpg) | ![Parado](img/fig23b-parado.jpg) |
+| ![Lying](img/fig23a-deitado.jpg) | ![Standing](img/fig23b-parado.jpg) |
 
-| (c) Andando | (d) Comendo |
+| (c) Walking | (d) Eating |
 | :---: | :---: |
-| ![Andando](img/fig23c-andando.jpg) | ![Comendo](img/fig23d-comendo.jpg) |
+| ![Walking](img/fig23c-andando.jpg) | ![Eating](img/fig23d-comendo.jpg) |
 
-*Figura 23: Os comportamentos bovinos ilustrados no experimento.*
+*Figure 23: Cattle behaviors illustrated in the experiment.*
 
-O Apêndice B apresenta a saída final do Apis, com os registros catalogados no momento do experimento.
+Appendix B presents the final output of Apis with the records cataloged during the experiment.
 
-## 5.4 Disposição do Colar no Animal
+## 5.4 Collar Placement on the Animal
 
-A caixa onde é acondicionado os componentes precisa ser posicionada abaixo do pescoço do animal, pois é um padrão onde as coletas foram aplicadas nos trabalhos anteriores (LOMBA, 2015). A posição foi escolhida visto que os sensores registram os 3 eixos cartesianos (X, Y e Z). Se por algum acaso o posicionamento de algum colar estiver fora dessa regra, os dados coletados estarão prejudicados, por que estarão com os registros fora desse padrão, ameaçando sua validade bem como as próximas etapas do projeto.
+The enclosure housing the components must be positioned under the animal's neck, as this is the standard used in previous studies (LOMBA, 2015). This position was chosen because the sensors record the 3 Cartesian axes (X, Y, and Z); if a collar shifts out of this position, collected data are compromised.
 
-## 5.5 Dados coletados pelos componentes
+## 5.5 Data Collected by the Components
 
-As coletas dos dados nos colares foram executadas em experimentos no Mangueiro Digital. As placas dos sensores foram numeradas, bem como os cartões SD para a fácil identificação e futura classificação. Os textos foram divididos por fase de coleta, cada um representado por um dia de experimento.
+Collar data collections were carried out in experiments at the Digital Corral. Sensor boards and SD cards were numbered for easy identification and future classification, and logs were divided by collection phase (each representing one experiment day).
 
-### 5.5.1 Experimento - Primavera de 2017
+### 5.5.1 Experiment — Spring 2017
 
-O experimento durou aproximadamente 06 horas e 28 minutos e o clima estava com o céu limpo. Foram utilizadas oito vacas, sendo que apenas uma possuía o chifre deteriorado, fazendo com que os peões aplicassem uma pomada para tratamento. Foram coletados 20.320 registros, sendo cinco colares, em algum momento de brusco movimento do animal, fez com que o cartão de memória se soltasse do circuito, não coletando as informações. A Tabela 4 apresenta as características dos animais utilizados no experimento, tais como informações sobre raça, sexo, tempo de funcionamento e quantidade de dados coletados. Os colares com informações zeradas falharam no experimento ou por conta da bateria, ou por conta do cartão não ter registrado a entrada de dados.
+The experiment lasted approximately 6 hours and 28 minutes under clear skies. Eight cows were used, with one having a damaged horn treated with ointment by handlers. A total of 20,320 records were collected; five collars had their memory cards come loose during sudden animal movements, failing to record data. Table 4 presents the characteristics of the animals used in the experiment (breed, sex, operating duration, and number of collected records). Collars with zero records failed due to battery or SD card issues.
 
-**Tabela 4: Características dos animais utilizados no experimento Primavera de 2017**
+**Table 4: Characteristics of animals used in the Spring 2017 experiment**
 
-| ID do Animal | ID do Colar | Raça | Sexo | Duração de tempo do colar | Quantidade de dados coletados |
+| Animal ID | Collar ID | Breed | Sex | Collar Duration | Collected Records |
 | :---: | :--- | :--- | :---: | :---: | :---: |
-| 2990 | Colar 01 | Nelore | Fêmea | 00:00:00 | 0 |
-| 1619 | Colar 02 | Nelore | Fêmea | 00:00:00 | 0 |
-| 413 | Colar 03 | Nelore | Fêmea | 05:14:26 | 26.260 |
-| 2846 | Colar 04 | Nelore | Fêmea | 00:00:00 | 0 |
-| 453 | Colar 05 | Nelore | Fêmea | 01:45:37 | 149 |
-| 2573 | Colar 06 | Nelore | Fêmea | 00:00:00 | 0 |
-| 619 | Colar 07 | Nelore | Fêmea | 00:19:03 | 5.895 |
-| 32 | Colar 08 | Nelore | Fêmea | 00:00:00 | 0 |
+| 2990 | Collar 01 | Nelore | Female | 00:00:00 | 0 |
+| 1619 | Collar 02 | Nelore | Female | 00:00:00 | 0 |
+| 413 | Collar 03 | Nelore | Female | 05:14:26 | 26,260 |
+| 2846 | Collar 04 | Nelore | Female | 00:00:00 | 0 |
+| 453 | Collar 05 | Nelore | Female | 01:45:37 | 149 |
+| 2573 | Collar 06 | Nelore | Female | 00:00:00 | 0 |
+| 619 | Collar 07 | Nelore | Female | 00:19:03 | 5,895 |
+| 32 | Collar 08 | Nelore | Female | 00:00:00 | 0 |
 
-Os dados foram divididos em dois lotes: Registros dos sensores de movimentação e registro de posicionamento. As estruturas básicas das informações dos sensores seguiu conforme as instruções determinadas por Lomba (2015). Os registros começam com um identificador $LAGM, seguido por: ID do Colar anotado; Cor do Colar; Eixo X, Y e Z do acelerômetro; Eixo X, Y e Z do magnetômetro; Eixo X, Y e Z do giroscópio; String MGAL (LAGM invertido, um rótulo para facilitar os trabalhos de pré-processamento posteriores); após os sensores de movimentação, surgem os registros do GPS seguindo a estrutura do protocolo NMEA 0183 (BETKE, 2000). Como alguns registros para esse estudo são dispensáveis, foram utilizados apenas: O $GPRMC, que é a informação mínima recomendada para navegação, onde é retirado a Latitude, a Longitude, Hora e Data; O $GPGSA, onde é coletado os DOPs de precisão geométrica, descritos na Subseção 4.1.1; e o $GPVTG que informa a quantidade de velocidade em KM/H. Com relação aos dados, em determinados trechos, os levantados pelos sensores de movimentação registravam duas ou três vezes para cada inserção do sensor de posicionamento. A Figura 24 demonstra um exemplo.
+Data were divided into two batches: movement sensor records and positioning records, following Lomba (2015). Records begin with `$LAGM`, followed by Collar ID, Collar Color, Accelerometer X/Y/Z, Magnetometer X/Y/Z, Gyroscope X/Y/Z, and `MGAL` (inverted `LAGM` delimiter), followed by NMEA 0183 GPS sentences (`$GPRMC` for latitude, longitude, time, date; `$GPGSA` for DOP; `$GPVTG` for speed in km/h). In some segments, movement sensors recorded two or three times per GPS insertion, as shown in Figure 24.
 
-![Figura 24 — Duplicação de sensores](img/fig24-duplicacao-sensores.png)
+![Figure 24 — Sensor duplication](img/fig24-duplicacao-sensores.png)
 
-*Figura 24: Duplicação de informações dos sensores de movimentação na base do colar.*
+*Figure 24: Duplication of movement sensor information in the collar dataset.*
 
-### 5.5.2 Experimento - Inverno de 2018
+### 5.5.2 Experiment — Winter 2018
 
-O algoritmo do microcontrolador foi aperfeiçoado utilizando a biblioteca TinyGPS++, mesma usada no trabalho de Dadalt (2017). Essa adição, mais o script que invoca os sensores de movimentação, adicionam mais confiabilidade na informação, ocasionando menos falhas nos dados de GPS, um código reduzido e diminuição de recursos utilizados no préprocessamento. A Tabela 5 apresenta as características dos animais do experimento. Vale a observação que nenhum animal foi repetido de um experimento ao outro. Assim como o anterior, os dados zerados não catalogaram registros devido a algum problema durante o experimento, que pode ser bateria ou erro na entrada de dados.
+The microcontroller algorithm was improved using the `TinyGPS++` library (also used by Dadalt, 2017), increasing data reliability, reducing GPS failures, shrinking code size, and lowering preprocessing overhead. Table 5 presents the animal characteristics for this experiment (no animal was repeated from the previous experiment).
 
-**Tabela 5: Características dos animais utilizados no experimento Inverno de 2018**
+**Table 5: Characteristics of animals used in the Winter 2018 experiment**
 
-| ID do Animal | ID do Colar | Raça | Sexo | Duração de tempo do colar | Quantidade de dados coletados |
+| Animal ID | Collar ID | Breed | Sex | Collar Duration | Collected Records |
 | :---: | :--- | :--- | :---: | :---: | :---: |
-| 4897 | Colar 01 | Nelore | Fêmea | 08:32:53 | 225.520 |
-| 852 | Colar 02 | Nelore | Fêmea | 00:00:00 | 0 |
-| 2874 | Colar 03 | Nelore | Fêmea | 00:00:00 | 0 |
-| 1953 | Colar 04 | Nelore | Fêmea | 06:55:17 | 26.122 |
-| 743 | Colar 05 | Nelore | Fêmea | 06:54:15 | 26.016 |
-| 2698 | Colar 06 | Nelore | Fêmea | 07:15:29 | 30.018 |
-| 7465 | Colar 07 | Nelore | Fêmea | 06:07:47 | 22.069 |
+| 4897 | Collar 01 | Nelore | Female | 08:32:53 | 225,520 |
+| 852 | Collar 02 | Nelore | Female | 00:00:00 | 0 |
+| 2874 | Collar 03 | Nelore | Female | 00:00:00 | 0 |
+| 1953 | Collar 04 | Nelore | Female | 06:55:17 | 26,122 |
+| 743 | Collar 05 | Nelore | Female | 06:54:15 | 26,016 |
+| 2698 | Collar 06 | Nelore | Female | 07:15:29 | 30,018 |
+| 7465 | Collar 07 | Nelore | Female | 06:07:47 | 22,069 |
 
-A estrutura das informações é definida como: a tag INFO identifica o colar e a cor utilizada; $GPS informa as informações de posicionamento; $Acel, $Magn e $Giro são informações das coordenadas cartográficas dos registros de movimentação nos eixos X, Y e Z. Todos possuem uma tag INICIO e FIM para delimitar a informação de um período. A Figura 25 apresenta uma um trecho retirado da saída de dados do colar.
+The record structure uses `INFO` (collar and color), `$GPS` (positioning), and `$Acel`, `$Magn`, `$Giro` (X, Y, Z movement coordinates), delimited by `INICIO` and `FIM` tags (Figure 25).
 
-![Figura 25 — Exemplo de dados Inverno 2018](img/fig25-dados-inverno-2018.png)
+![Figure 25 — Winter 2018 data example](img/fig25-dados-inverno-2018.png)
 
-*Figura 25: Exemplo de dados apresentados no experimento Inverno de 2018.*
+*Figure 25: Example of data presented in the Winter 2018 experiment.*
 
-O experimento durou 07 horas e 27 minutos e o clima estava ensolarado. Foram utilizadas sete vacas, uma a menos pois um colar apresentou problemas técnicos, impossibilitando sua utilização. Um ponto importante a se observar era a vaca de colar branco, que esteve em todo o processo mais afastada das demais e incomodada quando os analistas que anotavam os comportamentos se aproximavam, apresentando comportamento agressivo. Diferente do primeiro experimento, após a atualização do algoritmo, a coleta apresentou pouca ou nenhuma anulação (dados corrompidos).
+The experiment lasted 7 hours and 27 minutes under sunny weather, using seven cows (one collar had technical issues). Notably, the cow with the white collar stayed apart from the herd and showed aggressive behavior when analysts approached. Unlike the first experiment, after the algorithm update, the collection showed little to no corrupted data.
 
-![Figura 26 — Circuito destruído após experimento](img/fig26-circuito-destruido.jpg)
+![Figure 26 — Circuit destroyed after experiment](img/fig26-circuito-destruido.jpg)
 
-*Figura 26: Após experimento, o circuito retornou destruído.*
+*Figure 26: After the experiment, the circuit returned destroyed.*
 
-O colar Amarelo, no final do experimento, voltou destruído, conforme a Figura 26, fruto do possível movimento brusco do animal.
+The Yellow collar returned destroyed at the end of the experiment (Figure 26), likely due to sudden animal movement.
 
-## 5.6 Considerações finais
+## 5.6 Final Considerations
 
-Neste capítulo foram apresentados os detalhes dos experimentos na Embrapa Gado e Corte, informações sobre os animais, o Mangueiro digital e o espaço do pasto, o software de anotação, informações sobre os comportamentos bovinos, os dados coletados, alguns
-
-problemas encontrados ao receber os dados. O próximo passo é realizar os tratamentos necessários nas bases coletadas para posterior adição na inteligência de máquina.
+This chapter presented the details of the experiments at Embrapa Beef Cattle, animal information, the Digital Corral and pasture area, the annotation software, cattle behaviors, collected data, and issues encountered. The next step is preprocessing the collected datasets for Machine Learning.
 
 ---
 
-[← Capítulo 4 — Desenvolvimento dos Colares](04-desenvolvimento-dos-colares.md) | [Sumário](README.md) | [Capítulo 6 — Pré-processamento →](06-pre-processamento.md)
+[← Chapter 4 — Collar Development](04-desenvolvimento-dos-colares.md) | [Table of Contents](README.md) | [Chapter 6 — Data Preprocessing →](06-pre-processamento.md)

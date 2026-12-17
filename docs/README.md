@@ -1,31 +1,33 @@
-# Dissertação de Mestrado — Versão em Markdown
+🌐 **Language / Idioma:** **English** | [Português (PT-BR)](README.pt-BR.md)
 
-**Título:** *Predição do Comportamento Bovino com Sensores de Posição e Movimentação*  
-**Autor:** Paulo Henrique Gonçalves Rezende  
-**Programa:** Mestrado Profissional em Computação Aplicada — FACOM/UFMS  
-**Parceria:** Embrapa Gado de Corte — Campo Grande/MS (Setembro de 2019)  
-**Orientadora:** Profª. Drª. Hana Karina Salles Rubinsztejn | **Coorientador:** Prof. Dr. Pedro Paulo Pires  
+# Master's Thesis — Markdown Version
 
-> 📄 **PDF Original:** [`Dissertação.pdf`](Disserta%C3%A7%C3%A3o.pdf) | 🖼️ **Figuras extraídas:** [`img/`](img/) (35 figuras + subfiguras)
+**Title:** *Predição do Comportamento Bovino com Sensores de Posição e Movimentação* *(Cattle Behavior Prediction with Position and Movement Sensors)*  
+**Author:** Paulo Henrique Gonçalves Rezende  
+**Program:** Professional Master's in Applied Computing — FACOM/UFMS  
+**Partnership:** Embrapa Beef Cattle — Campo Grande/MS (September 2019)  
+**Advisor:** Prof. Dr. Hana Karina Salles Rubinsztejn | **Co-advisor:** Prof. Dr. Pedro Paulo Pires  
+
+> 📄 **Original PDF (PT-BR):** [`Dissertação.pdf`](Disserta%C3%A7%C3%A3o.pdf) | 🖼️ **Extracted Figures:** [`img/`](img/) (35 figures + subfigures)
 
 ---
 
-## Sumário
+## Table of Contents
 
-| Seção | Capítulo | Destaques |
+| Section | Chapter | Highlights |
 | :---: | :--- | :--- |
-| **00** | [Elementos Pré-textuais](00-elementos-pre-textuais.md) | Capa, Banca, Ficha Catalográfica, Dedicatória, Agradecimentos, Epígrafe, Resumo, Abstract e Siglas |
-| **01** | [Capítulo 1 — Introdução](01-introducao.md) | Motivação, Objetivos Gerais e Específicos, Organização do Texto |
-| **02** | [Capítulo 2 — Fundamentação Teórica](02-fundamentacao-teorica.md) | Sensores (Acelerômetro, Giroscópio, Magnetômetro, GPS), Comportamento Animal, Aprendizado de Máquina, Scikit-Learn e Equações em TeX (Figuras 1–11) |
-| **03** | [Capítulo 3 — Trabalhos Relacionados](03-trabalhos-relacionados.md) | Parceria Embrapa/UFMS, Revisão da Literatura e Comparativo (Figura 12, Tabela 1) |
-| **04** | [Capítulo 4 — Desenvolvimento dos Colares](04-desenvolvimento-dos-colares.md) | Venus GPS, Pololu MiniIMU 9DOF v3, OpenLog, Arduino Fio, Cores e Placas (Figuras 13–18, Tabelas 2–3) |
-| **05** | [Capítulo 5 — Experimentos na Embrapa](05-experimentos-na-embrapa.md) | Mangueiro Digital, Software Apis, Primavera 2017 e Inverno 2018 (Figuras 19–26, Tabelas 4–5) |
-| **06** | [Capítulo 6 — Pré-processamento dos Dados Coletados](06-pre-processamento.md) | Divisão do Apis, Limpeza 2015–2018, 6 Cenários e Metodologias Jesus/Lomba/Rezende (Figuras 27–32, Tabelas 6–9) |
-| **07** | [Capítulo 7 — Testes e Avaliação dos Resultados](07-testes-e-avaliacao.md) | Cross-Validation, `GroupKFold`, Hiperparâmetros, Matrizes de Confusão e Tempos (Figuras 33–35, Tabelas 10–28) |
-| **08** | [Capítulo 8 — Conclusão](08-conclusao.md) | Considerações Finais e Trabalhos Futuros |
-| **09** | [Referências](09-referencias.md) | Referências Bibliográficas (ABNT) |
-| **10** | [Apêndices](10-apendices.md) | Apêndice A (Código Arduino), Apêndice B (Trecho Apis), Apêndice C (Logs do Microcontrolador) |
+| **00** | [Pre-textual Elements](00-elementos-pre-textuais.md) | Cover, Examination Board, Cataloging Data, Dedication, Acknowledgments, Epigraph, Resumo, Abstract, and Acronyms |
+| **01** | [Chapter 1 — Introduction](01-introducao.md) | Motivation, General and Specific Objectives, Text Organization |
+| **02** | [Chapter 2 — Theoretical Foundation](02-fundamentacao-teorica.md) | Sensors (Accelerometer, Gyroscope, Magnetometer, GPS), Animal Behavior, Machine Learning, Scikit-Learn, and TeX Equations (Figures 1–11) |
+| **03** | [Chapter 3 — Related Work](03-trabalhos-relacionados.md) | Embrapa/UFMS Partnership, Literature Review, and Comparison (Figure 12, Table 1) |
+| **04** | [Chapter 4 — Collar Development](04-desenvolvimento-dos-colares.md) | Venus GPS, Pololu MiniIMU 9DOF v3, OpenLog, Arduino Fio, Colors and Boards (Figures 13–18, Tables 2–3) |
+| **05** | [Chapter 5 — Experiments at Embrapa](05-experimentos-na-embrapa.md) | Digital Corral (*Mangueiro Digital*), Apis Software, Spring 2017 and Winter 2018 (Figures 19–26, Tables 4–5) |
+| **06** | [Chapter 6 — Data Preprocessing](06-pre-processamento.md) | Apis Split, 2015–2018 Cleaning, 6 Scenarios and Jesus/Lomba/Rezende Methodologies (Figures 27–32, Tables 6–9) |
+| **07** | [Chapter 7 — Tests and Results Evaluation](07-testes-e-avaliacao.md) | Cross-Validation, `GroupKFold`, Hyperparameters, Confusion Matrices, and Timings (Figures 33–35, Tables 10–28) |
+| **08** | [Chapter 8 — Conclusion](08-conclusao.md) | Final Considerations and Future Work |
+| **09** | [References](09-referencias.md) | Bibliographic References (ABNT) |
+| **10** | [Appendices](10-apendices.md) | Appendix A (Arduino Code), Appendix B (Apis Excerpt), Appendix C (Microcontroller Logs) |
 
 ---
 
-[← Voltar ao README principal do repositório](../README.md)
+[← Back to repository main README](../README.md)

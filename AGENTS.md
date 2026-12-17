@@ -54,9 +54,12 @@ flowchart TD
 - **Barreira Automática (`tests/test_governance.py`):** a suíte falha automaticamente se houver:
   - Dessincronia entre `VERSION` e qualquer módulo do monorepo.
   - Arquivo `.md` órfão em `docs/` (não indexado em `docs/README.md`) ou sem título `# H1`.
-  - Link Markdown relativo ou imagem (`img/...`) quebrada em `README.md`, `AGENTS.md`, `docs/*.md` ou nos `README.md` dos módulos.
-  - Script `00-iniciar.sh` ou `scripts/sync_version.py` sem permissão de execução (`chmod +x`) ou com erro de sintaxe.
+  - Link Markdown relativo ou imagem (`img/...`) quebrada em `README.md`, `README.pt-BR.md`, `AGENTS.md`, `docs/*.md` ou nos `README.md` dos módulos.
+  - Script `00-iniciar.sh`, `scripts/sync_version.py` ou `scripts/check-docs-i18n.sh` sem permissão de execução (`chmod +x`) ou com erro de sintaxe.
   - Regras essenciais ausentes no `.gitignore` (ex.: `data/*`, `.env`, `.venv/`).
+- **Documentação Bilíngue Obrigatória (Inglês + Português PT-BR):**
+  - Toda nova documentação ou alteração em arquivos `.md` (`README.md` e `docs/`) **deve ser mantida sincronizada nos dois idiomas**: **Inglês** como padrão (`README.md`, `docs/*.md`) e **Português (PT-BR)** com o sufixo `.pt-BR.md` (`README.pt-BR.md`, `docs/*.pt-BR.md`), incluindo o seletor de idioma no topo de cada par.
+  - Validar a paridade bilíngue com `./scripts/check-docs-i18n.sh` (também verificado automaticamente por `tests/test_governance.py`).
 
 ### ✅ Definition of Done (DoD)
 Antes de encerrar qualquer tarefa, o agente deve garantir:

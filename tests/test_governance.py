@@ -40,7 +40,8 @@ class TestVersionGovernance(unittest.TestCase):
 class TestDocsGovernance(unittest.TestCase):
     def test_all_docs_chapters_have_h1_and_are_indexed(self) -> None:
         docs_dir = ROOT / "docs"
-        index_text = (docs_dir / "README.md").read_text(encoding="utf-8")
+        en_index = (docs_dir / "README.md").read_text(encoding="utf-8")
+        pt_index = (docs_dir / "README.pt-BR.md").read_text(encoding="utf-8")
 
         for md in sorted(docs_dir.glob("*.md")):
             text = md.read_text(encoding="utf-8")
@@ -49,16 +50,31 @@ class TestDocsGovernance(unittest.TestCase):
                 r"(?m)^#\s+\S+",
                 f"Arquivo {md.relative_to(ROOT)} não possui título H1 (# ...).",
             )
-            if md.name != "README.md":
+            if md.name in ("README.md", "README.pt-BR.md"):
+                continue
+            if md.name.endswith(".pt-BR.md"):
                 self.assertIn(
                     md.name,
-                    index_text,
+                    pt_index,
+                    f"Arquivo órfão em docs/: {md.name} não está indexado em docs/README.pt-BR.md.",
+                )
+            else:
+                self.assertIn(
+                    md.name,
+                    en_index,
                     f"Arquivo órfão em docs/: {md.name} não está indexado em docs/README.md.",
                 )
+
+    def test_bilingual_docs_parity(self) -> None:
+        script = ROOT / "scripts" / "check-docs-i18n.sh"
+        self.assertTrue(os.access(script, os.X_OK), "scripts/check-docs-i18n.sh deve ter permissão +x.")
+        res = subprocess.run([str(script)], cwd=ROOT, capture_output=True, text=True, check=False)
+        self.assertEqual(res.returncode, 0, f"Falha na paridade bilíngue:\n{res.stdout}\n{res.stderr}")
 
     def test_no_broken_relative_markdown_links(self) -> None:
         md_files = [
             ROOT / "README.md",
+            ROOT / "README.pt-BR.md",
             ROOT / "AGENTS.md",
             ROOT / "data" / "README.md",
             ROOT / "firmware" / "README.md",

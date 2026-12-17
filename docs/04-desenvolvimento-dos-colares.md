@@ -1,117 +1,112 @@
-[← Capítulo 3 — Trabalhos Relacionados](03-trabalhos-relacionados.md) | [Sumário](README.md) | [Capítulo 5 — Experimentos na Embrapa →](05-experimentos-na-embrapa.md)
+🌐 **Language / Idioma:** **English** | [Português (PT-BR)](04-desenvolvimento-dos-colares.pt-BR.md)
+
+[← Chapter 3 — Related Work](03-trabalhos-relacionados.md) | [Table of Contents](README.md) | [Chapter 5 — Experiments at Embrapa →](05-experimentos-na-embrapa.md)
 
 ---
 
-# 4. Desenvolvimento dos Colares
+# 4. Collar Development
 
-Os colares possuem um microcontrolador central que controla os sensores de movimentação e de posicionamento que serão detalhados adiante. Esse capítulo irá apresentar o desenvolvimento dos colares. A Seção 4.1 mostrará os sensores utilizados em nosso experimento. A Seção 4.2 apresentará a confecção dos colares. A Seção 4.3 detalhará o processo de produção das placas de circuitos. A Seção 4.4 informará a programação incluída nas placas e testes do sistema e a Seção 4.5 concluirá a experiência.
+The collars contain a central microcontroller that manages the movement and positioning sensors detailed below. This chapter presents the development of the collars. Section 4.1 shows the sensors used in our experiment. Section 4.2 presents the collar fabrication. Section 4.3 details the circuit board production process. Section 4.4 covers the firmware programming and system testing, and Section 4.5 concludes the chapter.
 
-## 4.1 Sensores utilizados
+## 4.1 Sensors Used
 
-Os colares usaram sensores, como descritos na Seção 2.1, para as coletas de informações dos experimentos que serão detalhados a seguir. O módulo GPS é o sensor de posicionamento e o MinIMU é o sensor de movimentação.
+The collars used sensors, as described in Section 2.1, to collect information for the experiments detailed later. The GPS module is the positioning sensor and the MinIMU is the movement sensor.
 
-### 4.1.1 Módulo GPS
+### 4.1.1 GPS Module
 
-Foi empregado o módulo receptor de GPS da SparkFun, o Vênus (Figura 13). É um sensor de baixo custo e também consome pouca energia, bastando uma tensão de 3,3 V e consumo máximo de 6 mA. Sua arquitetura apresenta o chipset Venus638FLPx com taxa de atualização de 1 Hz, podendo ser configurado para até 20 Hz, facilitando também a integração com Arduinos (ELETRONICS, 2015c).
+The SparkFun Venus GPS receiver module was used (Figure 13). It is a low-cost, low-power sensor requiring 3.3 V and a maximum current of 6 mA. Its architecture features the Venus638FLPx chipset with a 1 Hz update rate, configurable up to 20 Hz, facilitating integration with Arduino boards (ELECTRONICS, 2015c).
 
-![Figura 13 — SparkFun Venus GPS](img/fig13-sparkfun-venus-gps.png)
+![Figure 13 — SparkFun Venus GPS](img/fig13-sparkfun-venus-gps.png)
 
-*Figura 13: SparkFun Vênus GPS (ELETRONICS, 2015c).*
+*Figure 13: SparkFun Venus GPS (ELECTRONICS, 2015c).*
 
-A precisão do módulo GPS é importante para a identificação das atividades, visto que um erro nos registros que se torna constante pode influenciar nas predições do comportamento. De acordo com a Sparkfun Electronics, a acurácia do módulo é de 2,5m.
+GPS module accuracy is important for activity identification, as constant errors in records can influence behavior predictions. According to SparkFun Electronics, the module's accuracy is 2.5 m.
 
-Para quantificar a taxa de erro que o GPS pode obter, existe, dentre outras formas de análise, o GDOP (Geometric Dilution Of Precision, ou Diluição de precisão Geométrica), que está contido no protocolo NMEA 0183 (BETKE, 2000). O GDOP descreve o erro causado pela posição relativa dos satélites GPS sob o receptor, onde quanto mais satélites esse puder captar, mais preciso serão os dados por ele registrados. A Tabela 2 demonstra os níveis de granularidade do DOP, sendo que o mais baixo é mais preciso.
+To quantify the GPS error rate, one method of analysis is GDOP (Geometric Dilution of Precision), included in the NMEA 0183 protocol (BETKE, 2000). GDOP describes the error caused by the relative position of GPS satellites above the receiver; the more satellites it can lock onto, the more accurate the recorded data. Table 2 shows the DOP granularity levels, where lower values indicate higher precision.
 
-**Tabela 2: Níveis de precisão do DOP**
+**Table 2: DOP precision levels**
 
-| Nível DOP | Qualidade | Descrição |
+| DOP Level | Quality | Description |
 | :---: | :--- | :--- |
-| `< 1` | Ideal | Nível de confiança mais alto; máxima precisão possível em todos os momentos. |
-| `1–2` | Excelente | Medições precisas |
-| `2–5` | Bom | Medições com precisão adequadas |
-| `5–10` | Moderado | Qualidade moderada. Correção recomendada |
-| `10–20` | Fraco | Nível de confiança baixo. Considere descartar dados |
-| `> 20` | Ruim | Precisão muito baixa. Erros podem atingir 300 metros |
+| `< 1` | Ideal | Highest confidence level; maximum possible precision at all times. |
+| `1–2` | Excellent | Accurate measurements |
+| `2–5` | Good | Measurements with adequate precision |
+| `5–10` | Moderate | Moderate quality. Correction recommended |
+| `10–20` | Fair | Low confidence level. Consider discarding data |
+| `> 20` | Poor | Very low precision. Errors can reach 300 meters |
 
-### 4.1.2 Sensores de Movimentação
+### 4.1.2 Movement Sensors
 
-O MinIMU 9DOF v3 da Pololu (Figura 14) é a placa de sensores de movimentação, aplicados em um componente do tamanho de uma moeda. O chip LSM303D faz o trabalho de capturar os movimentos de aceleração e magnetômetro, enquanto o chip L3GD20H pelo giroscópio. O consumo de energia é similar ao Vênus da SparkFun, com tensões entre 2,5 V até 5,5 V e consumo de até 6mA (ELETRONICS, 2015a).
+The Pololu MinIMU 9DOF v3 (Figure 14) is the movement sensor board, packed into a coin-sized component. The LSM303D chip captures acceleration and magnetometer readings, while the L3GD20H chip handles the gyroscope. Power consumption is similar to the SparkFun Venus, operating between 2.5 V and 5.5 V and drawing up to 6 mA (ELECTRONICS, 2015a).
 
-![Figura 14 — Pololu MiniIMU 9DOF v3](img/fig14-pololu-miniimu.png)
+![Figure 14 — Pololu MiniIMU 9DOF v3](img/fig14-pololu-miniimu.png)
 
-*Figura 14: Pololu MiniIMU 9DOF v3 (ELETRONICS, 2015a).*
+*Figure 14: Pololu MiniIMU 9DOF v3 (ELECTRONICS, 2015a).*
 
-### 4.1.3 Armazenamento de dados coletados
+### 4.1.3 Collected Data Storage
 
-Para o armazenamento dos dados coletados nos experimentos, foi empregado o OpenLog da SparkFun Eletronics (Figura 15). Permite registrar as informações seriais recebidas de 2.400 a 115.200 bps e suporta cartões Micro SD de até 16 GB (ELETRONICS, 2015b).
+To store the data collected during the experiments, the SparkFun Electronics OpenLog (Figure 15) was used. It logs serial data received at 2,400 to 115,200 bps and supports Micro SD cards up to 16 GB (ELECTRONICS, 2015b).
 
-![Figura 15 — SparkFun OpenLog](img/fig15-sparkfun-openlog.png)
+![Figure 15 — SparkFun OpenLog](img/fig15-sparkfun-openlog.png)
 
-*Figura 15: SparkFun OpenLog (ELETRONICS, 2015b).*
+*Figure 15: SparkFun OpenLog (ELECTRONICS, 2015b).*
 
 ### 4.1.4 Arduino Fio
 
-O processador central é o Arduino Fio (Figura 16), um microcontrolador opensource de prototipagem eletrônica baseado no ATmega328V, funcionando a 3,3V e frequência de 8 MHz. Dispõe de 14 pinos de entrada/saída digitais, 8 entrada analógicas, um ressonador1 on-board, um botão de reinicialização e alguns furos para posterior adição de cabeçotes de pino. Possui conexões para uma bateria de lítio e também um circuito para carregamento USB. Na parte traseira, uma tomada XBee para conexões sem fio usando a tecnologia ZigBee. O Arduino Fio foi projetado por Shigeru Kobayashi e fabricado pela SparkFun Electronics (ARDUINO, 2015).
+The central processor is the Arduino Fio (Figure 16), an open-source electronic prototyping microcontroller based on the ATmega328V, running at 3.3 V and 8 MHz. It features 14 digital input/output pins, 8 analog inputs, an on-board resonator¹, a reset button, and holes for pin headers. It includes connections for a lithium battery and a USB charging circuit. On the back, an XBee socket allows wireless connections using ZigBee technology. The Arduino Fio was designed by Shigeru Kobayashi and manufactured by SparkFun Electronics (ARDUINO, 2015).
 
-![Figura 16 — Arduino Fio](img/fig16-arduino-fio.png)
+![Figure 16 — Arduino Fio](img/fig16-arduino-fio.png)
 
-*Figura 16: Arduino Fio (ARDUINO, 2015).*
+*Figure 16: Arduino Fio (ARDUINO, 2015).*
 
-Quando a solução estiver completa, poder-se-á usar os chips citados para desenvolver uma prototipação em um circuito dedicado para miniaturização, tendo apenas os componentes necessários para o processo da coleta.
+¹ *A resonator is a device that exhibits resonance or resonant behavior, oscillating at specific frequencies known as resonant frequencies, with amplitudes greater than others.*
 
-## 4.2 Confecção dos Colares
+Once the solution is complete, the aforementioned chips can be used to prototype a dedicated miniaturized circuit containing only the components required for data collection.
 
-Foram usados cintos de couro com caixas acopladas e fechadas com uma fita de polietileno e trama de tecido com adesivo à base de resina e borracha, conhecida como Silver Tape. Essas servem para armazenar os componentes eletrônicos que serão operados para adicionar as informações no pasto. O cinto possui um comprimento de 130 cm, 4cm de largura e 0,5 cm de espessura. O material, já utilizado nos trabalhos de Oliveira (2013), Jesus (2014), Lomba (2015), permite o manuseio facilitado no Mangueiro Digital e 1
+## 4.2 Collar Fabrication
 
-Ressonador é um dispositivo que exibe a ressonância ou o comportamento ressonante, oscilando em determinadas frequências, conhecidas como frequências de ressonância, sendo suas amplitudes maiores que as demais.
+Leather belts with attached enclosures sealed with polyethylene cloth tape with resin-and-rubber adhesive (Silver Tape) were used. These house the electronic components operated to record data in the pasture. The belt is 130 cm long, 4 cm wide, and 0.5 cm thick. This material, already used in Oliveira (2013), Jesus (2014), and Lomba (2015), allows easy handling at the Digital Corral (*Mangueiro Digital*), and the animals are already accustomed to wearing them, avoiding interference with their behavior during experiments.
 
-os animais já estão acostumados a utilizá-los, o que não interferirá em seu comportamento nos experimentos.
+![Figure 17 — Collars identified by color](img/fig17-colares-cores.jpg)
 
-![Figura 17 — Colares identificados por cores](img/fig17-colares-cores.jpg)
+*Figure 17: Collars identified by color.*
 
-*Figura 17: Colares identificados por cores.*
+Since eight collars in the pasture would be difficult to identify from a distance, they were painted in different colors, as shown in Figure 17, facilitating registration and reducing identification errors. The collar also includes the GPS antenna, sealed outside the enclosure with Silver Tape, as there was not enough space inside and housing it inside would degrade signal reception. As suggested by Lomba (2015), the collar position on the cattle was defined so that the GPS antenna remained exposed on the upper neck, while the sensor enclosure was fixed under the neck. The eight collars were identified according to Table 3.
 
-Como oito colares no pasto seriam difíceis de identificar à distância, foi proposto que esses fossem pintados em cores diferentes, como representado pela Figura 17, facilitando a sua identificação nos cadastros e também na diminuição dos erros destes. O colar é constituído também da antena do módulo GPS, lacrada para fora da caixa com a Silver Tape, pois não havia espaço o suficiente nela para a adição, bem como ameaçaria atrapalhar o sinal recebido. Como sugeriu Lomba (2015), a posição de adição dos colares nos bovinos foi definida para que a antena do GPS ficasse exposta na região superior do bovino, enquanto a caixa com as placas de sensores ficasse fixada abaixo do pescoço. A identificação dos oito colares foi dada pela nomenclatura identificada na Tabela 3.
+## 4.3 Circuit Board Production
 
-## 4.3 Produção das placas de circuitos
+The circuits were built on perforated phenolic boards with soldered components. Copper wires were used to reinforce connections between components. Following Lomba (2015), components were soldered directly onto the boards to prevent poor contact issues and ensure greater stability during experiments at Embrapa.
 
-A construção dos circuitos foi prensada em placas de fenolite perfuradas, com componentes soldados. A utilização de fios de cobre fortalece as conexões entre os componentes. Conforme a orientação informada por Lomba (2015), os componentes foram soldados diretamente nas placas, para evitar problemas de mal contato e possuírem mais estabilidade nos experimentos na Embrapa.
+**Table 3: Collar identification by color**
 
-**Tabela 3: Identificação dos colares segundo as cores**
-
-| ID Colar | Cor |
+| Collar ID | Color |
 | :--- | :--- |
-| Colar 01 | Azul |
-| Colar 02 | Verde |
-| Colar 03 | Amarelo |
-| Colar 04 | Roxo |
-| Colar 05 | Marrom |
-| Colar 06 | Laranja |
-| Colar 07 | Branco |
-| Colar 08 | Verde Folha |
+| Collar 01 | Blue |
+| Collar 02 | Green |
+| Collar 03 | Yellow |
+| Collar 04 | Purple |
+| Collar 05 | Brown |
+| Collar 06 | Orange |
+| Collar 07 | White |
+| Collar 08 | Leaf Green |
 
-As placas desenvolvidas por Lomba (2015) receberam mudanças em seu design. Para torná-las compactas, foi aproximado os circuitos do microcontrolador na placa perfurada. Isso tornou capaz de caixas menores serem adicionadas, evitando que os circuitos sofram com impactos durante os experimentos em campo no Mangueiro Digital.
+The boards developed by Lomba (2015) received design updates. To make them more compact, the circuits were placed closer to the microcontroller on the perforated board. This allowed smaller enclosures to be used, preventing the circuits from suffering impacts during field experiments at the Digital Corral.
 
-![Figura 18 — Placas identificadas por numeração](img/fig18-placas-circuitos.jpg)
+![Figure 18 — Boards identified by number](img/fig18-placas-circuitos.jpg)
 
-*Figura 18: Placas identificadas por numeração.*
+*Figure 18: Boards identified by number.*
 
-## 4.4 Implementação do código
+## 4.4 Code Implementation
 
-Os códigos dos sensores registravam também as informações das cores dos colares, o que facilita nas identificações das classificações supervisionadas. O algoritmo na versão 1 pode ser analisado no Apêndice A, as versões posteriores integraram novas bibliotecas que sanavam problemas de conflito nos dados. Como o microcontrolador possui apenas um canal de comunicação Serial2 , todos os componentes, com exceção dos sensores de Movimentação (utiliza a comunicação $\text{I}^2\text{C}$ 2
+The sensor firmware also recorded collar color information, facilitating identification in supervised classification. Version 1 of the algorithm can be seen in Appendix A; later versions integrated new libraries that resolved data conflict issues. Since the microcontroller has only one Serial² communication channel, all components—except the movement sensors (which use $\text{I}^2\text{C}$³ communication)—compete for the same bus. An algorithm was developed so that device communications do not conflict with each other. One of the issues also faced by Lomba (2015) was integrating movement sensor records with GPS records: in some cases, for each GPS record stored, there were up to three movement sensor records (Section 5.5 details this issue). Dadalt (2017) solved this using the `TinyGPS++` library, which provides simple methods to extract information from the NMEA protocol, eliminating unnecessary data and reducing defective output records (HART, 2014).
 
-Comunicação Serial é o processo de envio de dados bit a bit, de forma sequencial, num canal de comunicação ou barramento de dados.
+² *Serial communication is the process of sending data bit by bit, sequentially, over a communication channel or data bus.*  
+³ *Inter-Integrated Circuit ($\text{I}^2\text{C}$) is a bus protocol using a master-slave model, reducing the number of connection pins by sharing the same wires for up to 127 devices.*
 
-), concorrem pelo mesmo barramento. Foi desenvolvido um algoritmo para que as comunicações entre dispositivos não conflitem uns com os outros. Um dos problemas, também enfrentados por Lomba (2015) foi a integração entre os registros dos sensores e do GPS. Em alguns casos, a cada registro armazenado pelo GPS, existem até três registros dos sensores de movimentação. A Seção 5.5 apresentará com mais detalhes esse problema. Dadalt (2017) solucionou esse problema utilizando a biblioteca TinyGPS++, que fornece métodos simples para extrair informações dos recursos disponíveis do protocolo NMEA. É herdeiro do TinyGPS - utilizado nos trabalhos anteriores -, contudo seus métodos são mais simples de serem utilizados, tornando-se uma alternativa que elimina informações desnecessárias ao experimento, bem como redução da quantidade de dados defeituosos na saída (HART, 2014).
+## 4.5 Final Considerations
 
-## 4.5 Considerações finais
-
-Nesse capítulo foram descritos os materiais e a confecção do equipamento, bem como os modelos dos sensores e suas respectivas características, e o estado como foram recebidos dos trabalhos anteriores. O desenvolvimento das identificações de cada colar, como a pintura, também foi relatada e o desenvolvimento das placas de circuitos, desde a compactação dos sensores e a implementação do código que fará a coleta dos dados nos experimentos em campo. Sugestões como o desenvolvimento de um circuito único, minimizando o espaço dos componentes, foi proposto para trabalhos futuros, podendo, com os experimentos corretos, sofrer menos danos no Mangueiro Digital, visto a instabilidade com que esses são expostos aos bovinos. No entanto, ainda existe um problema ao implementar a RSSF junto com os sensores de movimentação. Os dados são transmitidos pelo sensor de rede quando utilizamos apenas os sensores de posicionamento, entretanto quando são acrescentados os sensores de movimentação, o envio é cessado. Testes futuros serão feitos a fim de resolver esse problema.
-
-3
-
-Inter-Integrated Circuit - É um protocolo de barramento que utiliza um modelo de trabalho masterslave, onde sempre haverá um dispositivo trabalhando como master e os demais atuando como slave. O master coordena a comunicação, enviando informações para os slaves e permitindo sua transmissão. No Arduino, esse tipo de comunicação é extremamente útil, pois reduz a quantidade de pinos de conexão, pois será usado os mesmos fios, sendo esse 1 ou até 127 dispositivos ligados nesse barramento.
+This chapter described the materials and fabrication of the equipment, sensor models and characteristics, collar color identification, circuit board compaction, and data collection firmware. Developing a single integrated circuit to minimize component footprint was proposed for future work to reduce damage at the Digital Corral. However, an issue remains when implementing WSN together with movement sensors: data are transmitted over the network when using only positioning sensors, but when movement sensors are added, transmission stops. Future tests will be conducted to resolve this issue.
 
 ---
 
-[← Capítulo 3 — Trabalhos Relacionados](03-trabalhos-relacionados.md) | [Sumário](README.md) | [Capítulo 5 — Experimentos na Embrapa →](05-experimentos-na-embrapa.md)
+[← Chapter 3 — Related Work](03-trabalhos-relacionados.md) | [Table of Contents](README.md) | [Chapter 5 — Experiments at Embrapa →](05-experimentos-na-embrapa.md)
