@@ -1,4 +1,4 @@
-const CACHE_NAME = 'apis-collector-v1.6.0';
+const CACHE_NAME = 'apis-collector-v1.8.0';
 const ASSETS = [
   './',
   './index.html',

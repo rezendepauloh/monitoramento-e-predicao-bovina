@@ -1,4 +1,5 @@
 import { BEHAVIOR_PROFILES, createCowWebglSimulator } from '/static/webgl_cow.js';
+import { initGlossary } from '/static/glossary.js';
 
 const BEHAVIOR_COLORS = {
   'Andando': '#3b82f6',
@@ -133,23 +134,7 @@ function openModelModal(run) {
   }
 
   renderModalConfusionMatrix(run);
-
-  // Métricas por classe
-  const pcBody = document.getElementById('modalPerClassBody');
-  pcBody.textContent = '';
-  for (const lbl of run.labels || []) {
-    const m = (run.per_class || {})[lbl];
-    if (!m) continue;
-    const tr = document.createElement('tr');
-    tr.innerHTML = `
-      <td><strong>${lbl}</strong></td>
-      <td class="mono">${fmtPct(m.precision)}</td>
-      <td class="mono">${fmtPct(m.recall)}</td>
-      <td class="mono"><strong>${fmtPct(m.f1_score)}</strong></td>
-      <td class="mono">${fmtInt(m.support)}</td>
-    `;
-    pcBody.append(tr);
-  }
+  renderModalPerClassTable(run);
 
   // Acurácia por grupo (exp_XX_ColarYY) ordenada da maior para a menor
   const grpEntries = Object.entries(run.per_group_accuracy || {})
@@ -250,6 +235,8 @@ const BEHAVIOR_ICONS = {
 
 let gpsHeatmapLayer = null;
 let gpsReplayMarker = null;
+let gpsReplayTrail = null;
+let lastCowFacingRight = false;
 
 function ensureGpsMap(container) {
   if (gpsLeafletMap) return gpsLeafletMap;
@@ -298,6 +285,8 @@ function drawGpsTrajectory(points) {
   gpsTrajectoryLayer.clearLayers();
   if (gpsHeatmapLayer) gpsHeatmapLayer.clearLayers();
   gpsReplayMarker = null;
+  gpsReplayTrail = null;
+  lastCowFacingRight = false;
 
   const latLngs = valid.map((p) => [p.lat, p.lon]);
   if (gpsHeatmapLayer) {
@@ -588,8 +577,40 @@ function renderPaginationBar(container, meta, onPageChange) {
 
 const tableSortState = {
   benchmark: { key: 'macro_f1', dir: 'desc' },
-  coverage: { key: 'experiment_id', dir: 'asc' }
+  coverage: { key: 'experiment_id', dir: 'asc' },
+  modalPerClass: { key: 'f1_score', dir: 'desc' }
 };
+
+function renderModalPerClassTable(run) {
+  const pcBody = document.getElementById('modalPerClassBody');
+  if (!pcBody || !run) return;
+  const rows = [];
+  for (const lbl of run.labels || []) {
+    const m = (run.per_class || {})[lbl];
+    if (!m) continue;
+    rows.push({
+      label: lbl,
+      precision: Number(m.precision ?? 0),
+      recall: Number(m.recall ?? 0),
+      f1_score: Number(m.f1_score ?? 0),
+      support: Number(m.support ?? 0)
+    });
+  }
+  const sorted = filterAndSortItems(rows, '', tableSortState.modalPerClass, []);
+  updateSortHeaders('modalPerClass');
+  pcBody.textContent = '';
+  for (const item of sorted) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><strong>${item.label}</strong></td>
+      <td class="mono">${fmtPct(item.precision)}</td>
+      <td class="mono">${fmtPct(item.recall)}</td>
+      <td class="mono"><strong>${fmtPct(item.f1_score)}</strong></td>
+      <td class="mono">${fmtInt(item.support)}</td>
+    `;
+    pcBody.append(tr);
+  }
+}
 const selectedCompareKeys = new Set();
 
 function runCompareKey(run) {
@@ -719,7 +740,6 @@ function renderBenchmarkTable() {
       e.stopPropagation();
       openModelModal(run);
     });
-    tr.addEventListener('click', () => openModelModal(run));
     tbody.append(tr);
   }
 
@@ -958,31 +978,39 @@ function ensureCowSimulator() {
 }
 
 function switchTopTab(tabName) {
-  const isAbout = tabName === 'about';
-  const btnDash = document.getElementById('tabBtnDashboard');
-  const btnAbout = document.getElementById('tabBtnAbout');
-  const panelDash = document.getElementById('panelDashboard');
-  const panelAbout = document.getElementById('panelAbout');
+  const tabs = [
+    { key: 'dashboard', btn: document.getElementById('tabBtnDashboard'), panel: document.getElementById('panelDashboard') },
+    { key: 'sim3d',     btn: document.getElementById('tabBtnSim3d'),     panel: document.getElementById('panelSim3d') },
+    { key: 'about',     btn: document.getElementById('tabBtnAbout'),     panel: document.getElementById('panelAbout') },
+    { key: 'glossary',  btn: document.getElementById('tabBtnGlossary'),  panel: document.getElementById('panelGlossary') }
+  ];
 
-  btnDash.classList.toggle('active', !isAbout);
-  btnDash.setAttribute('aria-selected', String(!isAbout));
-  btnAbout.classList.toggle('active', isAbout);
-  btnAbout.setAttribute('aria-selected', String(isAbout));
+  for (const t of tabs) {
+    const active = t.key === tabName;
+    if (t.btn) {
+      t.btn.classList.toggle('active', active);
+      t.btn.setAttribute('aria-selected', String(active));
+    }
+    if (t.panel) {
+      t.panel.hidden = !active;
+    }
+  }
 
-  panelDash.hidden = isAbout;
-  panelAbout.hidden = !isAbout;
-
-  if (isAbout) {
+  if (tabName === 'sim3d') {
     const sim = ensureCowSimulator();
     if (sim) sim.setActive(true);
   } else {
     if (cowSimulator) cowSimulator.setActive(false);
-    if (gpsLeafletMap) setTimeout(() => gpsLeafletMap.invalidateSize(), 60);
+    if (tabName === 'dashboard' && gpsLeafletMap) {
+      setTimeout(() => gpsLeafletMap.invalidateSize(), 60);
+    }
   }
 }
 
 document.getElementById('tabBtnDashboard').addEventListener('click', () => switchTopTab('dashboard'));
+document.getElementById('tabBtnSim3d').addEventListener('click', () => switchTopTab('sim3d'));
 document.getElementById('tabBtnAbout').addEventListener('click', () => switchTopTab('about'));
+document.getElementById('tabBtnGlossary').addEventListener('click', () => switchTopTab('glossary'));
 
 document.getElementById('simBehaviorButtons').addEventListener('click', (e) => {
   const btn = e.target.closest('.sim-pill');
@@ -1007,11 +1035,17 @@ let cachedSeriesPoints = [];
 let replayIndex = 0;
 let replayTimer = null;
 
+function updateCowMarkerWalkingState(isWalking) {
+  const el = gpsReplayMarker?.getElement?.()?.querySelector('.cow-replay-marker');
+  if (el) el.classList.toggle('is-walking', isWalking);
+}
+
 function stopReplay() {
   if (replayTimer) {
     clearInterval(replayTimer);
     replayTimer = null;
   }
+  updateCowMarkerWalkingState(false);
   const btn = document.getElementById('replayPlayBtn');
   if (btn) btn.textContent = '▶ Reproduzir';
 }
@@ -1034,17 +1068,52 @@ function setReplayPoint(idx) {
   if (gpsLeafletMap && gpsTrajectoryLayer && Number.isFinite(pt.lat) && Number.isFinite(pt.lon) && (pt.lat !== 0 || pt.lon !== 0)) {
     const emoji = BEHAVIOR_ICONS[pt.behavior] || '📍';
     const color = BEHAVIOR_COLORS[pt.behavior] || '#22c55e';
-    const icon = L.divIcon({
-      className: '',
-      html: `<div class="behavior-pin" style="width:28px;height:28px;background:${color};font-size:15px;border-width:3px;">${emoji}</div>`,
-      iconSize: [28, 28],
-      iconAnchor: [14, 14]
-    });
+    const prevPt = replayIndex > 0 ? cachedSeriesPoints[replayIndex - 1] : null;
+    if (prevPt && Number.isFinite(prevPt.lon) && Math.abs(pt.lon - prevPt.lon) > 1e-7) {
+      lastCowFacingRight = pt.lon > prevPt.lon;
+    }
+
+    // Trilha percorrida até o ponto atual do replay
+    const walkedLatLngs = [];
+    for (let i = 0; i <= replayIndex; i++) {
+      const p = cachedSeriesPoints[i];
+      if (Number.isFinite(p.lat) && Number.isFinite(p.lon) && (p.lat !== 0 || p.lon !== 0)) {
+        walkedLatLngs.push([p.lat, p.lon]);
+      }
+    }
+    if (walkedLatLngs.length >= 2) {
+      if (!gpsReplayTrail) {
+        gpsReplayTrail = L.polyline(walkedLatLngs, {
+          color: '#facc15',
+          weight: 4,
+          opacity: 0.95
+        }).addTo(gpsTrajectoryLayer);
+      } else {
+        gpsReplayTrail.setLatLngs(walkedLatLngs);
+      }
+    } else if (gpsReplayTrail) {
+      gpsReplayTrail.setLatLngs([]);
+    }
+
+    const isWalking = Boolean(replayTimer);
     if (!gpsReplayMarker) {
+      const icon = L.divIcon({
+        className: '',
+        html: `<div class="cow-replay-marker${lastCowFacingRight ? ' facing-right' : ''}${isWalking ? ' is-walking' : ''}" style="--cow-ring:${color};"><span class="cow-replay-sprite" aria-hidden="true">🐄</span><span class="cow-replay-badge" aria-hidden="true">${emoji}</span></div>`,
+        iconSize: [40, 40],
+        iconAnchor: [20, 20]
+      });
       gpsReplayMarker = L.marker([pt.lat, pt.lon], { icon, zIndexOffset: 1000 }).addTo(gpsTrajectoryLayer);
     } else {
       gpsReplayMarker.setLatLng([pt.lat, pt.lon]);
-      gpsReplayMarker.setIcon(icon);
+      const el = gpsReplayMarker.getElement()?.querySelector('.cow-replay-marker');
+      if (el) {
+        el.style.setProperty('--cow-ring', color);
+        el.classList.toggle('facing-right', lastCowFacingRight);
+        el.classList.toggle('is-walking', isWalking);
+        const badge = el.querySelector('.cow-replay-badge');
+        if (badge) badge.textContent = emoji;
+      }
     }
   }
 
@@ -1083,6 +1152,7 @@ function toggleReplay() {
   }
   const btn = document.getElementById('replayPlayBtn');
   if (btn) btn.textContent = '⏸ Pausar';
+  updateCowMarkerWalkingState(true);
   const speed = Number(document.getElementById('replaySpeed')?.value || 3);
   const intervalMs = Math.max(40, Math.round(333 / speed));
   replayTimer = setInterval(() => {
@@ -1107,7 +1177,7 @@ document.getElementById('replaySpeed').addEventListener('change', () => {
 });
 document.getElementById('replayOpen3dBtn').addEventListener('click', () => {
   const pt = cachedSeriesPoints[replayIndex];
-  switchTopTab('about');
+  switchTopTab('sim3d');
   if (pt?.behavior) {
     updateSimBehaviorMeta(pt.behavior);
     if (cowSimulator) cowSimulator.setBehavior(pt.behavior);
@@ -1139,12 +1209,14 @@ for (const th of document.querySelectorAll('th.sortable')) {
       state.key = key;
       state.dir = 'asc';
     }
-    paginationState[tbl].page = 1;
+    if (paginationState[tbl]) paginationState[tbl].page = 1;
     if (tbl === 'benchmark') renderBenchmarkTable();
-    else renderCoverageTable();
+    else if (tbl === 'coverage') renderCoverageTable();
+    else if (tbl === 'modalPerClass' && activeModalRun) renderModalPerClassTable(activeModalRun);
   });
 }
 
 installClosedByFallback();
+initGlossary();
 renderLegend();
 await Promise.all([loadOverview(), loadBenchmark(), loadGroups()]);

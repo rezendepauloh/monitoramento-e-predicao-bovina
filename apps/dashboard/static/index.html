@@ -18,7 +18,7 @@
         <p class="subtitle">Pecuária de Precisão · Embrapa Gado de Corte &amp; FACOM/UFMS</p>
       </div>
       <div class="header-meta">
-        <span class="version-pill" id="versionPill">v1.4.1</span>
+        <span class="version-pill" id="versionPill">v1.8.0</span>
         <span class="header-badge" id="modelBadge">Carregando...</span>
       </div>
     </header>
@@ -27,8 +27,14 @@
       <button type="button" class="tab-btn active" id="tabBtnDashboard" role="tab" aria-selected="true" aria-controls="panelDashboard">
         📊 Dashboard &amp; Métricas
       </button>
+      <button type="button" class="tab-btn" id="tabBtnSim3d" role="tab" aria-selected="false" aria-controls="panelSim3d">
+        🐄 Simulador 3D (WebGL2)
+      </button>
       <button type="button" class="tab-btn" id="tabBtnAbout" role="tab" aria-selected="false" aria-controls="panelAbout">
-        🐄 Sobre o Projeto &amp; Simulador 3D (WebGL2)
+        📖 Sobre o Projeto
+      </button>
+      <button type="button" class="tab-btn" id="tabBtnGlossary" role="tab" aria-selected="false" aria-controls="panelGlossary">
+        📚 Glossário Técnico
       </button>
     </nav>
 
@@ -247,7 +253,7 @@
           </label>
         </div>
       </div>
-      <div class="table-wrap coverage-wrap">
+      <div class="table-wrap">
         <table class="data-table compact">
           <thead>
             <tr>
@@ -266,7 +272,7 @@
     </section>
     </div>
 
-    <div id="panelAbout" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnAbout" hidden>
+    <div id="panelSim3d" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnSim3d" hidden>
       <!-- Simulador 3D WebGL2 -->
       <section class="card">
         <div class="section-head">
@@ -332,7 +338,9 @@
           </aside>
         </div>
       </section>
+    </div>
 
+    <div id="panelAbout" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnAbout" hidden>
       <!-- Explicação Científica e Arquitetura do Projeto -->
       <section class="card">
         <div class="section-head">
@@ -365,6 +373,30 @@
           </article>
         </div>
       </section>
+    </div>
+
+    <div id="panelGlossary" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnGlossary" hidden>
+      <!-- Glossário Técnico Completo do Ecossistema -->
+      <section class="card">
+        <div class="section-head">
+          <div>
+            <h2>Glossário Técnico — Entenda Todo o Projeto</h2>
+            <p class="hint">Explicações em linguagem simples para cada algoritmo de IA, métrica científica, atributo de sensor IMU/GPS, cenário e protocolo usado no sistema.</p>
+          </div>
+          <div class="filters">
+            <label>
+              Buscar termo
+              <input type="search" id="glossarySearch" placeholder="odba, Macro F1, random_forest, gyro_mag...">
+            </label>
+          </div>
+        </div>
+        <div class="glossary-toolbar">
+          <div id="glossaryCategoryPills" class="glossary-cat-pills" role="group" aria-label="Filtrar glossário por categoria"></div>
+          <span class="hint glossary-count" id="glossaryCount">—</span>
+        </div>
+      </section>
+
+      <div id="glossaryContent" class="glossary-sections-stack"></div>
     </div>
   </div>
 
@@ -399,11 +431,11 @@
             <table class="data-table compact">
               <thead>
                 <tr>
-                  <th>Classe</th>
-                  <th>Precision</th>
-                  <th>Recall</th>
-                  <th>F1-Score</th>
-                  <th>Suporte</th>
+                  <th class="sortable" data-table="modalPerClass" data-sort="label">Classe</th>
+                  <th class="sortable" data-table="modalPerClass" data-sort="precision">Precision</th>
+                  <th class="sortable" data-table="modalPerClass" data-sort="recall">Recall</th>
+                  <th class="sortable" data-table="modalPerClass" data-sort="f1_score">F1-Score</th>
+                  <th class="sortable" data-table="modalPerClass" data-sort="support">Suporte</th>
                 </tr>
               </thead>
               <tbody id="modalPerClassBody"></tbody>
